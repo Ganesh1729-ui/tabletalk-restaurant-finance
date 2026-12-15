@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node":"24.x"},
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
@@ -17,11 +19,14 @@
     "test:http": "node scripts/http-check.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "demo:record": "node scripts/record-demo.mjs",
-    "format": "prettier --write src server scripts tests vite.config.ts"
+    "format": "prettier --write src server scripts tests vite.config.ts",
+    "test:uploads": "node scripts/upload-check.mjs",
+    "test:upload-browser": "node scripts/upload-browser.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.7.0",
     "cross-env": "^7.0.3",
+    "decimal.js": "^10.6.0",
     "dotenv": "^16.6.1",
     "exceljs": "^4.4.0",
     "express": "^5.1.0",

@@ -43,11 +43,25 @@ export function answerPdf(a: Answer): Promise<Buffer> {
         const line = a.columns
           .map(
             (c) =>
-              `${c.label}: ${c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(1) + "%" : r[c.key]}`,
+              `${c.label}: ${r[c.key] === "—" ? "unavailable" : c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(1) + "%" : r[c.key]}`,
           )
           .join("  |  ");
         text(line, 9);
       }
+    }
+    for (const section of a.sections || []) {
+      text(section.title, 14);
+      for (const r of section.rows)
+        text(
+          section.columns
+            .map(
+              (c) =>
+                `${c.label}: ${r[c.key] === "—" ? "unavailable" : c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(2) + "%" : r[c.key]}`,
+            )
+            .join(" | "),
+          9,
+        );
+      section.notes.forEach((n) => text(n, 9));
     }
     doc.moveDown();
     text("METHOD & ASSUMPTIONS", 10, "#476b53");
@@ -56,7 +70,7 @@ export function answerPdf(a: Answer): Promise<Buffer> {
     text("SOURCE ROWS", 10, "#476b53");
     a.sources.forEach((s) => text(`${s.sheet}: rows ${s.ranges}`, 8));
     text(
-      `Generated ${a.createdAt}. Source snapshot: 30 November 2026. Calculations use integer paise.`,
+      `Generated ${a.createdAt}. Workbook: ${a.sourceFilename || "Restaurant chain dummy data Sep-Nov 2026.xlsx"}. ${a.period}.`,
       8,
     );
     doc.end();

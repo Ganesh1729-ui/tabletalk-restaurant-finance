@@ -2,14 +2,31 @@
 
 Verified locally on 15 December 2026 against the included workbook.
 
+## New complex-question and upload review
+
+The first audit found five real parsing failures: an exclusion was ignored, amount/day thresholds were ignored, a two-aggregator query selected only one, a two-period/two-outlet comparison used one outlet and a three-month total, and petty cash was mistaken for purchases. These were corrected using a validated analytical query engine. New regression tests compare the original-workbook results against independent Python OOXML/Decimal extraction.
+
+The built-in browser uploaded both sample files and asked the same complex comparison. It observed North first at ₹3,50,000 (+75%), then East first at ₹5,40,000 (+80%) after changing Sales!E13. The source hash and filename changed. The original public workbook was unaffected.
+
+The uploaded-file HTTP and browser suites also verified:
+
+- Invoice balance >₹50,000 AND overdue age >30 before grouping: only Produce ₹70,000. Exactly 30 days is excluded.
+- AI-planned average order values: Catering ₹1,600, Direct ₹1,222.22, Zomato ₹1,178.57.
+- Follow-up “And October, excluding catering?” preserved the measure and returned ₹1,333.33 / ₹1,086.96.
+- Cross-sheet cash scenario: ₹10,00,000 latest bank balance − ₹1,60,000 overdue = ₹8,40,000. Bank running balances are not summed.
+- Reloaded workbook/history, real PDF/CSV/evidence/XLSX downloads, stale receipts, source isolation, mobile overflow, and no browser JavaScript errors.
+- Namespaced XLSX import, decimal fractions, missing cells, blank due dates, zero denominators, duplicate join rejection, and same-day bank row ordering.
+
+Sample files and exact questions: [USER_GUIDE.md](USER_GUIDE.md). Recorded upload workflow: `docs/demo-upload.webm`; HTTP results: `docs/upload-tests.json`. Numeric money in JSON is paise; Excel inputs are rupees.
+
 ## Automated results
 
-- **31/31 tests pass:** independent source controls, all outlet/month/channel totals, both aggregator payout cohorts and outlet gaps, vendor and overdue totals, due-today boundary, partial payments, full bank UTR matching, contextual follow-ups, invoice drill-down, unknown questions, out-of-period/profit refusal, actual PDF generation, provider rate-limit cooldown, and rejection of paid OpenRouter model IDs. New tests cover signed receipt reconstruction, tampering, changed workbooks, and the cash-buffer planner.
+- **44/46 tests pass:** independent source controls, all outlet/month/channel totals, both aggregator payout cohorts and outlet gaps, vendor and overdue totals, due-today boundary, partial payments, full bank UTR matching, contextual follow-ups, invoice drill-down, unknown questions, out-of-period/profit refusal, actual PDF generation, provider rate-limit cooldown, and rejection of paid OpenRouter model IDs. New tests cover signed receipt reconstruction, tampering, changed workbooks, and the cash-buffer planner.
 - **36/36 startup reconciliation controls pass.** Full details are in `docs/verification.json`.
 - **Production build passes:** TypeScript and Vite.
 - **HTTP integration checks pass:** health, invalid/missing inputs, source pagination, fresh answers, PDF/CSV/XLSX responses, invalid audio, conversation lifecycle, and secret-free metadata.
 - **Headless browser suite passes:** questions, follow-up memory, bookmarks, source-row viewer, PDF downloads, validation page, desktop and mobile layouts, and no JavaScript errors.
-- **Live providers pass:** Gemini `gemini-3.5-flash-lite`, Groq `openai/gpt-oss-120b`, and `openrouter/free`. See `docs/provider-checks.json`; credentials are never included.
+- **Latest live provider check:** Groq `openai/gpt-oss-120b` and `openrouter/free` passed. Gemini `gemini-3.5-flash-lite` was unavailable for the supplied account; fallback worked. See `docs/provider-checks.json`; credentials are never included.
 - **Real voice transcription passes:** a locally synthesized WAV asking “Which outlet did best last month?” was correctly transcribed by the configured provider.
 
 ## Built-in browser checks
@@ -32,7 +49,7 @@ The actual application was opened and operated in the ChatGPT built-in browser, 
 | Data notes tab | Six source-issue categories and handling explanations displayed |
 | Save and revisit answer | Saved Zomato answer appeared in Saved answers |
 | Copy button | Copied confirmation displayed; clipboard integration varies by embedded browser |
-| Settings | Gemini verified connection and three configured model IDs displayed; no key disclosed |
+| Settings | Configured provider status and three configured model IDs displayed; no key disclosed |
 | Channel setup | Telegram setup needed, voice ready, correct setup instructions |
 | Select Whitefield, ask October sales | ₹23,29,601.00 for Whitefield only |
 | Ask December sales | No figures fabricated; source-period limitation displayed |
@@ -49,7 +66,7 @@ A mobile drawer issue was found during this review and fixed: switching sections
 - **Permanent submission recording URL:** the recording is included and publicly viewable through the repository/Pages viewer. Upload it to Drive/Loom/YouTube if your evaluator specifically requires one of those hosts.
 - **Production identity and tenant isolation:** this assignment uses one dummy company and optional shared-key access. Real multi-customer authorization is beyond this prototype.
 
-The complete source Excel stays unchanged. All results use integer paise and are checked against independently extracted controls; generated PDFs use “INR” in place of the rupee glyph to ensure portable font support.
+The complete source Excel stays unchanged. Domain results use integer paise; flexible analysis uses decimal arithmetic rounded to paise and are checked against independently extracted controls; generated PDFs use “INR” in place of the rupee glyph to ensure portable font support.
 
 ## Vercel deployment checks
 

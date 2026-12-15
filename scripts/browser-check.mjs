@@ -10,8 +10,11 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-await page.goto(process.env.TEST_URL||"http://localhost:3000");
-await page.getByRole("heading", { name: "Less digging." }).waitFor();
+await page.goto(process.env.TEST_URL || "http://localhost:3000");
+await page
+  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .waitFor();
+await page.screenshot({ path: "docs/welcome.png", fullPage: true });
 await page.getByRole("button", { name: "Sales & growth", exact: true }).click();
 assert.equal(await page.locator(".question-card").count(), 1);
 await page.getByRole("button", { name: "All questions", exact: true }).click();
@@ -63,7 +66,7 @@ await page
   .getByRole("button", { name: "Data sources", exact: false })
   .first()
   .click();
-await page.getByRole("heading", { name: "Good answers start here." }).waitFor();
+await page.getByRole("heading", { name: "Workbook and sources" }).waitFor();
 await page
   .getByRole("button", { name: "Validation checks", exact: true })
   .click();
@@ -88,7 +91,9 @@ await page
 await page
   .getByRole("button", { name: "New conversation", exact: false })
   .click();
-await page.getByRole("heading", { name: "Less digging." }).waitFor();
+await page
+  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .waitFor();
 await page.waitForTimeout(300);
 await page.screenshot({ path: "docs/mobile.png", fullPage: true });
 assert.equal(

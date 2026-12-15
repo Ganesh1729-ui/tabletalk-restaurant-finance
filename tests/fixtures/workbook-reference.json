@@ -564,5 +564,61 @@
   "bankClosing": 1916503195,
   "afterOverduePayment": 1730494925,
   "afterAllPayments": 1495381645,
-  "cateringOutstanding": 142017260
+  "cateringOutstanding": 142017260,
+  "advanced": {
+    "salesWithoutCatering": {
+      "2026-09": {
+        "Electronic City": 85702200,
+        "HSR Layout": 173451600,
+        "Indiranagar": 214787600,
+        "JP Nagar": 154000700,
+        "Jayanagar": 180668800,
+        "Koramangala": 225044500,
+        "Malleshwaram": 158849800,
+        "Whitefield": 190654100
+      },
+      "2026-10": {
+        "Electronic City": 93616800,
+        "HSR Layout": 189079100,
+        "Indiranagar": 237631100,
+        "JP Nagar": 167712300,
+        "Jayanagar": 200023200,
+        "Koramangala": 245461900,
+        "Malleshwaram": 178581200,
+        "Whitefield": 208764100
+      },
+      "2026-11": {
+        "Electronic City": 87407400,
+        "HSR Layout": 169133100,
+        "Indiranagar": 212664900,
+        "JP Nagar": 151028900,
+        "Jayanagar": 180948400,
+        "Koramangala": 226667900,
+        "Malleshwaram": 159573300,
+        "Whitefield": 186176200
+      }
+    },
+    "overdueLargeByCategory": {
+      "Meat & Poultry": {
+        "outstanding": 10947000,
+        "invoices": 2
+      },
+      "LPG / Fuel": {
+        "outstanding": 5807960,
+        "invoices": 1
+      },
+      "Packaging": {
+        "outstanding": 5488180,
+        "invoices": 1
+      },
+      "Dairy": {
+        "outstanding": 9710400,
+        "invoices": 1
+      }
+    },
+    "pettyWhitefieldNovember": {
+      "total": 338000,
+      "noBill": 164000
+    }
+  }
 }

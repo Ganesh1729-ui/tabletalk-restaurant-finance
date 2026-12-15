@@ -7,7 +7,7 @@ const context = await browser.newContext({
   recordVideo: { dir: "runtime/video", size: { width: 1440, height: 960 } },
 });
 const page = await context.newPage();
-await page.goto(process.env.DEMO_URL||"http://localhost:3000");
+await page.goto(process.env.DEMO_URL || "http://localhost:3000");
 await page.locator(".question-card").first().waitFor();
 await page.waitForTimeout(1600);
 const prompts = [

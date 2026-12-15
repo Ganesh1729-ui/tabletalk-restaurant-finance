@@ -38,11 +38,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { setWorkspace, loadWorkspace } from "./workspace";
 import { api, download } from "./api";
 import type { Answer, RawRow } from "../server/types";
 import { remember, localConversations, localHistory, forget } from "./history";
 
 type Meta = {
+  generic?: boolean;
+  tables?: { name: string; rows: number; columns: Record<string, string> }[];
   company: string;
   filename: string;
   hash: string;
@@ -142,57 +145,6 @@ function Brand({ small = false }: { small?: boolean }) {
     </div>
   );
 }
-function ReceiptArt() {
-  return (
-    <div className="receipt-art" aria-hidden="true">
-      <div className="art-circle" />
-      <div className="art-spark one">✧</div>
-      <div className="art-spark two">✦</div>
-      <div className="receipt">
-        <div className="receipt-top">
-          <span className="mini-mark">t.</span>
-          <span>
-            NAMMA OOTA
-            <br />
-            <b>A little peace of mind.</b>
-          </span>
-        </div>
-        <div className="receipt-rule" />
-        <div className="receipt-line">
-          <span>Sales are in</span>
-          <Check size={12} />
-        </div>
-        <div className="receipt-line">
-          <span>Payouts checked</span>
-          <Check size={12} />
-        </div>
-        <div className="receipt-line">
-          <span>Next move? Clear.</span>
-          <Check size={12} />
-        </div>
-        <div className="receipt-rule" />
-        <div className="receipt-total">
-          All adds up.<span>↗</span>
-        </div>
-        <div className="receipt-teeth" />
-      </div>
-      <div className="art-coin">₹</div>
-      <div className="art-check">
-        <CheckCheck size={17} />
-        <span>Numbers you can trust</span>
-      </div>
-      <svg className="art-swoosh" viewBox="0 0 100 65">
-        <path
-          d="M4 50C38 65 76 39 75 8m-14 9 15-12 11 15"
-          fill="none"
-          stroke="#94a18a"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
-  );
-}
 function App() {
   const [meta, setMeta] = useState<Meta | null>(null),
     [error, setError] = useState(""),
@@ -220,26 +172,33 @@ function App() {
   const bottom = useRef<HTMLDivElement>(null),
     input = useRef<HTMLTextAreaElement>(null),
     file = useRef<HTMLInputElement>(null),
+    excelFile = useRef<HTMLInputElement>(null),
     recorder = useRef<MediaRecorder | null>(null),
-    chunks = useRef<Blob[]>([]);
+    chunks = useRef<Blob[]>([]),
+    sourceGeneration = useRef(0);
   const refresh = () => {
+    const generation = sourceGeneration.current;
     api<Meta>("/api/meta")
-      .then(setMeta)
+      .then((m) => {
+        if (generation === sourceGeneration.current) setMeta(m);
+      })
       .catch((e) => setError(e.message));
     api<Conversation[]>("/api/conversations")
-      .then((remote) =>
-        setConvos(
-          [
-            ...new Map(
-              [...remote, ...localConversations()].map((c) => [c.id, c]),
-            ).values(),
-          ].sort((a, b) => b.updated.localeCompare(a.updated)),
-        ),
+      .then(
+        (remote) =>
+          generation === sourceGeneration.current &&
+          setConvos(
+            [
+              ...new Map(
+                [...remote, ...localConversations()].map((c) => [c.id, c]),
+              ).values(),
+            ].sort((a, b) => b.updated.localeCompare(a.updated)),
+          ),
       )
       .catch(() => setConvos(localConversations()));
   };
   useEffect(() => {
-    refresh();
+    void loadWorkspace().then(refresh);
   }, []);
   useEffect(() => {
     if (toast) {
@@ -345,6 +304,44 @@ function App() {
     } finally {
       setLoading(false);
       setPending("");
+    }
+  };
+  const changeWorkbook = async (file: File | null) => {
+    if (loading || transcribing || recording) return;
+    sourceGeneration.current++;
+    setLoading(true);
+    setError("");
+    try {
+      if (file) {
+        const body = new FormData();
+        body.append("workbook", file);
+        const r = await api<{
+          sourceToken: string;
+          hash: string;
+          filename: string;
+        }>("/api/workspaces/upload", { method: "POST", body });
+        await setWorkspace(r);
+      } else await setWorkspace(null);
+      setAnswers([]);
+      setConversation(null);
+      setSavedAnswers([]);
+      setView("chat");
+      setOutlet("All 8 outlets");
+      setQuestion("");
+      setPending("");
+      const next = await api<Meta>("/api/meta");
+      setMeta(next);
+      setConvos(localConversations());
+      setToast(
+        file
+          ? "Workbook imported. Ask a question about its sheets."
+          : "Original workbook selected.",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+      if (excelFile.current) excelFile.current.value = "";
     }
   };
   const toggleSave = (id: string) => {
@@ -467,10 +464,10 @@ function App() {
             <div className="scope-wrap">
               <button
                 className="scope-button"
-                onClick={() => setOutletMenu(!outletMenu)}
+                onClick={() => !meta?.generic && setOutletMenu(!outletMenu)}
               >
                 <span className="outlet-grid">▦</span>
-                {outlet}
+                {meta?.generic ? "All workbook rows" : outlet}
                 <ChevronDown size={12} />
               </button>
               {outletMenu && (
@@ -499,7 +496,9 @@ function App() {
                 </div>
               )}
             </div>
-            <span className="period-tool">Sep – Nov 2026</span>
+            <span className="period-tool">
+              {meta?.generic ? meta.asOf : "Sep – Nov 2026"}
+            </span>
           </div>
           <div className="composer-right">
             {transcribing ? (
@@ -535,7 +534,8 @@ function App() {
       </div>
       <div className="composer-caption">
         <span>
-          <ShieldCheck size={12} /> Your numbers stay in your workspace.
+          <ShieldCheck size={12} /> Question interpretation uses AI;
+          calculations use Excel rows.
         </span>
         <span className="enter-hint">
           Enter <span>↵</span> to ask
@@ -644,9 +644,7 @@ function App() {
             ))
           ) : (
             <div className="recent-empty">
-              A clear answer is one
-              <br />
-              conversation away.
+              Your recent conversations will appear here.
             </div>
           )}
         </div>
@@ -656,7 +654,7 @@ function App() {
               <Send size={15} />
             </span>
             <div>
-              <b>Take TableTalk with you</b>
+              <b>Telegram connection</b>
               <small>Ask right from Telegram</small>
             </div>
             <ArrowUpRight size={15} />
@@ -675,10 +673,12 @@ function App() {
             </span>
             <span className="connected-file">
               <FileSpreadsheet size={15} />
-              Restaurant finance data
+              {meta?.generic ? meta.filename : "Restaurant finance data"}
             </span>
             <span className="connected-period">
-              Sep – Nov 2026 <span>•</span> {meta?.outlets.length || 8} outlets
+              {meta?.generic
+                ? `${meta.sheets.length} sheets · ${meta.asOf}`
+                : `Sep – Nov 2026 · ${meta?.outlets.length || 8} outlets`}
             </span>
           </button>
           <div className="profile">
@@ -724,10 +724,29 @@ function App() {
                   : "Saved answers"}
             </strong>
           </div>
+          <input
+            ref={excelFile}
+            type="file"
+            accept=".xlsx"
+            hidden
+            aria-label="Upload Excel file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void changeWorkbook(f);
+            }}
+          />
           <div className="header-actions">
+            <button
+              className="secondary-button upload-header"
+              disabled={loading}
+              onClick={() => excelFile.current?.click()}
+            >
+              <FileSpreadsheet size={15} />
+              Upload Excel
+            </button>
             <span className="data-badge">
               <span className="status-dot" />
-              Data through 30 Nov 2026
+              Data through {meta?.asOf || "…"}
             </span>
             <button
               className="icon-btn help-button"
@@ -765,30 +784,58 @@ function App() {
                       <span>
                         <Sparkles size={13} />
                       </span>
-                      YOUR NUMBERS. A LITTLE CLEARER.
+                      RESTAURANT FINANCE
                     </div>
                     <h1>
-                      Less digging.
+                      Ask about your
                       <br />
-                      <span>More knowing.</span>
+                      <span>restaurant’s numbers.</span>
                     </h1>
                     <p>
-                      Your restaurant’s finances, in conversation.
-                      <br />
-                      Just ask. We’ll bring the numbers.
+                      Payouts, unpaid bills, sales and cash — calculated from
+                      your Excel file, with source rows attached.
                     </p>
                   </div>
-                  <ReceiptArt />
+                  <aside className="workbook-panel">
+                    <FileSpreadsheet size={24} />
+                    <strong>Active workbook</strong>
+                    <span>{meta?.filename || "Loading workbook…"}</span>
+                    <p>
+                      {meta?.sheets.length || 0} sheets · Through{" "}
+                      {meta?.asOf || "…"}
+                    </p>
+                    <button
+                      className="secondary-button"
+                      onClick={() => excelFile.current?.click()}
+                      disabled={loading}
+                    >
+                      <Plus size={16} />
+                      Upload Excel
+                    </button>
+                    <a href="/samples/restaurant-finance-sample.xlsx" download>
+                      Download sample Excel
+                    </a>
+                    {meta?.generic && (
+                      <button
+                        className="text-button"
+                        onClick={() => void changeWorkbook(null)}
+                      >
+                        Use original restaurant data
+                      </button>
+                    )}
+                    <small>.xlsx · Up to 2 MB · One table per sheet</small>
+                  </aside>
                 </section>
                 {composer(true)}
                 <section className="suggestions">
                   <div className="section-heading">
-                    <h2>A good place to start</h2>
+                    <h2>Try a question</h2>
                     <span>
-                      A few things you can ask <ArrowRight size={13} />
+                      Calculated from the active workbook{" "}
+                      <ArrowRight size={13} />
                     </span>
                   </div>
-                  <div className="category-tabs">
+                  <div className="category-tabs" hidden={meta?.generic}>
                     {[
                       "All questions",
                       "Sales & growth",
@@ -805,7 +852,31 @@ function App() {
                     ))}
                   </div>
                   <div className="question-grid">
-                    {filtered.map((q) => (
+                    {(meta?.generic
+                      ? [
+                          {
+                            category: "All questions",
+                            tag: "SALES",
+                            icon: TrendingUp,
+                            tone: "blue",
+                            title: "Compare sales between months",
+                            description: "Group and rank the recorded sales.",
+                            prompt:
+                              "Compare net sales by outlet in November versus October, excluding catering. Rank by November sales and show percentage growth.",
+                          },
+                          {
+                            category: "All questions",
+                            tag: "INVOICES",
+                            icon: Banknote,
+                            tone: "sage",
+                            title: "Find overdue invoices",
+                            description: "Calculate balances and days overdue.",
+                            prompt:
+                              "Which invoices have an unpaid balance above 50000 rupees and are more than 30 days overdue? Group by category.",
+                          },
+                        ]
+                      : filtered
+                    ).map((q) => (
                       <button
                         className="question-card"
                         key={q.title}
@@ -828,8 +899,8 @@ function App() {
                 <div className="welcome-foot">
                   <span className="tiny-star">✧</span>
                   <p>
-                    Real answers. Built when you ask.{" "}
-                    <span>Every number, traceable to its source.</span>
+                    Answers use the selected workbook.{" "}
+                    <span>Open the source rows to check the calculation.</span>
                   </p>
                 </div>
               </div>
@@ -869,7 +940,11 @@ function App() {
                         onSave={() => toggleSave(a.id)}
                         onExport={() => void exportAnswer(a)}
                         onEvidence={() => setEvidence(a)}
-                        onFollowUp={(q) => void ask(q)}
+                        onFollowUp={(q) =>
+                          q === "Show the source rows"
+                            ? setEvidence(a)
+                            : void ask(q)
+                        }
                         disabled={loading}
                         onToast={setToast}
                       />
@@ -888,7 +963,7 @@ function App() {
                         <Brand small />
                         <div>
                           <b>
-                            Bringing the numbers together
+                            Reading the workbook
                             <span className="dots">…</span>
                           </b>
                           <span>
@@ -906,7 +981,10 @@ function App() {
             ))}
           {view === "sources" && (
             <Sources
+              key={meta?.hash}
               meta={meta}
+              onUpload={() => excelFile.current?.click()}
+              onReset={() => void changeWorkbook(null)}
               onDownload={() =>
                 download(
                   "/api/workbook",
@@ -922,10 +1000,8 @@ function App() {
                 <Bookmark size={15} />
                 YOUR COLLECTION
               </div>
-              <h1>Answers worth keeping.</h1>
-              <p className="page-description">
-                Your saved insights, with the numbers and sources attached.
-              </p>
+              <h1>Saved answers</h1>
+              <p className="page-description">Answers saved on this device.</p>
               {savedAnswers.length ? (
                 savedAnswers.map((a) => (
                   <AnswerCard
@@ -935,7 +1011,11 @@ function App() {
                     onSave={() => toggleSave(a.id)}
                     onExport={() => void exportAnswer(a)}
                     onEvidence={() => setEvidence(a)}
-                    onFollowUp={(q) => void ask(q)}
+                    onFollowUp={(q) =>
+                      q === "Show the source rows"
+                        ? setEvidence(a)
+                        : void ask(q)
+                    }
                     disabled={loading}
                     onToast={setToast}
                   />
@@ -959,9 +1039,10 @@ function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>A student project · calculations from the original Excel</span>
+          <span>Student project · Excel source rows included</span>
           <span>
-            Namma Oota Kitchens <span>↗</span> TableTalk
+            {meta?.generic ? meta.filename : "Namma Oota Kitchens"}{" "}
+            <span>·</span> TableTalk
           </span>
         </footer>
       </div>
@@ -1181,7 +1262,7 @@ function App() {
                     <b>See where it came from</b>
                     <p>
                       Open the sources under any answer. All amounts are INR.
-                      The latest snapshot is 30 November 2026.
+                      The active workbook is dated {meta?.asOf}.
                     </p>
                   </div>
                 </div>
@@ -1204,6 +1285,58 @@ function App() {
   );
 }
 
+function ResultTable({
+  columns,
+  rows,
+}: {
+  columns: Answer["columns"];
+  rows: Answer["rows"];
+}) {
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      <div className="answer-table-wrap">
+        <table className="answer-table">
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.key} className={c.type !== "text" ? "numeric" : ""}>
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {(all ? rows : rows.slice(0, 8)).map((r, i) => (
+              <tr key={i}>
+                {columns.map((c) => (
+                  <td
+                    key={c.key}
+                    className={c.type !== "text" ? "numeric" : ""}
+                  >
+                    {r[c.key] === "—"
+                      ? "—"
+                      : c.type === "money"
+                        ? amount(Number(r[c.key]))
+                        : c.type === "percent"
+                          ? Number(r[c.key]).toFixed(2) + "%"
+                          : r[c.key]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 8 && (
+        <button className="show-all" onClick={() => setAll(!all)}>
+          {all ? "Show less" : `Show all ${rows.length} rows`}
+        </button>
+      )}
+      {!rows.length && <p>No matching rows.</p>}
+    </>
+  );
+}
 function AnswerCard({
   answer: a,
   saved,
@@ -1224,7 +1357,7 @@ function AnswerCard({
   onToast: (s: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false),
-    [method, setMethod] = useState(false);
+    [method, setMethod] = useState(a.kind === "analysis");
   const [cashBuffer, setCashBuffer] = useState("18000000");
   const visible = expanded ? a.rows : a.rows.slice(0, 8);
   const copy = async () => {
@@ -1367,11 +1500,13 @@ function AnswerCard({
                         key={c.key}
                         className={c.type && c.type !== "text" ? "numeric" : ""}
                       >
-                        {c.type === "money"
-                          ? amount(Number(r[c.key]))
-                          : c.type === "percent"
-                            ? `${Number(r[c.key]) > 0 ? "+" : ""}${Number(r[c.key]).toFixed(1)}%`
-                            : r[c.key]}
+                        {r[c.key] === "—"
+                          ? "—"
+                          : c.type === "money"
+                            ? amount(Number(r[c.key]))
+                            : c.type === "percent"
+                              ? `${Number(r[c.key]) > 0 ? "+" : ""}${Number(r[c.key]).toFixed(1)}%`
+                              : r[c.key]}
                       </td>
                     ))}
                   </tr>
@@ -1387,6 +1522,18 @@ function AnswerCard({
           )}
         </>
       )}
+      {a.sections?.map((section, i) => (
+        <section className="analysis-section" key={i}>
+          <h3>{section.title}</h3>
+          <ResultTable columns={section.columns} rows={section.rows} />
+          <details>
+            <summary>Filters and calculation</summary>
+            {section.notes.map((n, j) => (
+              <p key={j}>{n}</p>
+            ))}
+          </details>
+        </section>
+      ))}
       {a.notes.length > 0 && (
         <div className="method-section">
           <button onClick={() => setMethod(!method)}>
@@ -1471,7 +1618,7 @@ function AnswerCard({
       )}
       {a.followUps.length > 0 && (
         <div className="follow-ups">
-          <span>KEEP GOING</span>
+          <span>FOLLOW-UP QUESTIONS</span>
           <div>
             {a.followUps.map((q) => (
               <button disabled={disabled} key={q} onClick={() => onFollowUp(q)}>
@@ -1489,10 +1636,14 @@ function AnswerCard({
 function Sources({
   meta,
   onDownload,
+  onUpload,
+  onReset,
   onAsk,
 }: {
   meta: Meta | null;
   onDownload: () => void;
+  onUpload: () => void;
+  onReset: () => void;
   onAsk: (s: string) => void;
 }) {
   const [tab, setTab] = useState<"overview" | "validation" | "issues">(
@@ -1525,19 +1676,33 @@ function Sources({
     <>
       <div className="page-eyebrow">
         <FileSpreadsheet size={15} />
-        THE SOURCE OF TRUTH
+        EXCEL DATA
       </div>
       <div className="page-title-row">
         <div>
-          <h1>Good answers start here.</h1>
+          <h1>Workbook and sources</h1>
           <p className="page-description">
-            One workbook. Every number connected.
+            Browse the sheets and inspect the imported rows.
           </p>
         </div>
         <button className="secondary-button" onClick={onDownload}>
           <Download size={16} />
           Download Excel
         </button>
+      </div>
+      <div className="workbook-tools">
+        <button className="secondary-button" onClick={onUpload}>
+          <Plus size={16} />
+          Upload Excel
+        </button>
+        <a href="/samples/restaurant-finance-sample.xlsx" download>
+          Download sample
+        </a>
+        {meta.generic && (
+          <button className="text-button" onClick={onReset}>
+            Use original data
+          </button>
+        )}
       </div>
       <section className="source-file-card">
         <span className="excel-large">
@@ -1546,35 +1711,52 @@ function Sources({
         <div>
           <h3>{meta.filename}</h3>
           <p>
-            13 worksheets <span>·</span> 1 Sep – 30 Nov 2026 <span>·</span> INR
+            {meta.sheets.length} worksheets <span>·</span> Through {meta.asOf}{" "}
+            <span>·</span> INR
           </p>
           <span className="source-status">
             <CheckCheck size={13} />
-            Loaded & checked from the original workbook
+            {meta.generic
+              ? "Imported from your Excel file"
+              : "Original workbook · 36 reconciliation controls"}
           </span>
         </div>
         <span className="pill green">Connected</span>
       </section>
-      <div className="source-stats">
-        <div>
-          <b>{meta.counts.sales.toLocaleString("en-IN")}</b>
-          <span>sales records</span>
-        </div>
-        <div>
-          <b>{meta.counts.payouts}</b>
-          <span>settlements</span>
-        </div>
-        <div>
-          <b>{meta.counts.invoices}</b>
-          <span>purchase invoices</span>
-        </div>
-        <div>
+      {meta.generic ? (
+        <div className="import-details">
           <b>
-            {meta.checks.filter((c) => c.passed).length}/{meta.checks.length}
+            {meta.sheets.reduce((n, s) => n + s.rows, 0)} imported rows across{" "}
+            {meta.sheets.length} sheets
           </b>
-          <span>checks passed</span>
+          <p>
+            Headers, values and Excel row numbers are read from this file.
+            Import validation does not certify the bookkeeping. Check the source
+            rows and filters in each answer.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="source-stats">
+          <div>
+            <b>{meta.counts.sales.toLocaleString("en-IN")}</b>
+            <span>sales records</span>
+          </div>
+          <div>
+            <b>{meta.counts.payouts}</b>
+            <span>settlements</span>
+          </div>
+          <div>
+            <b>{meta.counts.invoices}</b>
+            <span>purchase invoices</span>
+          </div>
+          <div>
+            <b>
+              {meta.checks.filter((c) => c.passed).length}/{meta.checks.length}
+            </b>
+            <span>checks passed</span>
+          </div>
+        </div>
+      )}
       <div className="source-tabs">
         {(["overview", "validation", "issues"] as const).map((t) => (
           <button
@@ -1628,8 +1810,9 @@ function Sources({
       ) : tab === "validation" ? (
         <div className="checks-list">
           <p>
-            Independent controls compare calculated raw-row totals with the
-            workbook’s Summary, plus arithmetic and bank-reference checks.
+            {meta.generic
+              ? "Import checks confirm that tables were read. They do not establish a financial reconciliation for a new workbook."
+              : "Independent controls compare raw-row totals with the workbook Summary, plus arithmetic and bank-reference checks."}
           </p>
           {meta.checks.map((c, i) => (
             <div key={i}>
@@ -1666,7 +1849,8 @@ function Sources({
           <b>Original rows, preserved.</b>
           <p>
             Names and dates are normalized in memory. The source Excel stays
-            untouched. Monetary calculations use integer paise.
+            untouched. Monetary calculations use decimal arithmetic and are
+            displayed to the nearest paise.
           </p>
           <small>SHA-256 · {meta.hash}</small>
         </div>

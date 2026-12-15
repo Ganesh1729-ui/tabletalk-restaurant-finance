@@ -6,7 +6,7 @@ import type { Answer, Data } from "./types.ts";
 // Small, signed query receipts work across serverless instances. They contain
 // the question and plan, never an AI-written amount or an executable query.
 const localKey = randomBytes(32).toString("hex");
-function key() {
+export function signingKey() {
   if (process.env.ANSWER_SIGNING_KEY) return process.env.ANSWER_SIGNING_KEY;
   if (process.env.VERCEL)
     throw new Error("ANSWER_SIGNING_KEY must be configured on Vercel.");
@@ -23,14 +23,14 @@ export function signAnswer(answer: Answer, data: Data) {
       createdAt: answer.createdAt,
     }),
   ).toString("base64url");
-  return `${payload}.${createHmac("sha256", key()).update(payload).digest("base64url")}`;
+  return `${payload}.${createHmac("sha256", signingKey()).update(payload).digest("base64url")}`;
 }
 export function restoreAnswer(token: string, data: Data): Answer {
-  if (token.length > 16000) throw new Error("Invalid calculation receipt.");
+  if (token.length > 64000) throw new Error("Invalid calculation receipt.");
   const [payload, signature, ...extra] = token.split(".");
   if (!payload || !signature || extra.length)
     throw new Error("Invalid calculation receipt.");
-  const expected = createHmac("sha256", key()).update(payload).digest();
+  const expected = createHmac("sha256", signingKey()).update(payload).digest();
   const actual = Buffer.from(signature, "base64url");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
     throw new Error(

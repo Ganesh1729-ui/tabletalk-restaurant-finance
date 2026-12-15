@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { bankMatches, cents, date, ranges, sum } from "./data.ts";
 import type { Answer, Data, Plan, Ref } from "./types.ts";
+import { executeAnalysis } from "./query.ts";
 
 export const money = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -44,9 +45,11 @@ function finish(a: Answer): Answer {
 }
 export function calculate(question: string, p: Plan, d: Data): Answer {
   const a: Answer = {
+    sourceHash: d.hash,
+    sourceFilename: d.filename,
     id: randomUUID(),
     question,
-    title: "Let’s look at the numbers",
+    title: "Workbook analysis",
     summary: "",
     period: p.allTime ? "September–November 2026" : monthName(p.month),
     kind: p.intent,
@@ -65,8 +68,10 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
       ? date >= "2026-09-01" && date <= "2026-11-30"
       : date.startsWith(p.month);
   const outlet = (name: string) => !p.outlet || p.outlet === name;
+  if (p.intent === "analysis" && p.analysis && !p.unsupported)
+    return finish(executeAnalysis(a, p.analysis, d));
   if (p.unsupported) {
-    a.title = "A little more context is needed";
+    a.title = "Cannot calculate this from the workbook";
     a.summary = p.unsupported;
     a.followUps = [
       "Which outlet did best last month?",

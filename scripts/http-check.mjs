@@ -2,8 +2,14 @@ import assert from "node:assert/strict";
 const base = process.env.TEST_URL || "http://localhost:3000";
 const key = process.env.TEST_ACCESS_KEY || "";
 const headers = { "Content-Type": "application/json", "X-Access-Key": key };
-const receiptHeaders={};
-const get = (p) => fetch(base + p, { headers:{...headers,...(p.startsWith('/api/answers/')?receiptHeaders:{})} });
+const receiptHeaders = {};
+const get = (p) =>
+  fetch(base + p, {
+    headers: {
+      ...headers,
+      ...(p.startsWith("/api/answers/") ? receiptHeaders : {}),
+    },
+  });
 assert.equal((await get("/api/health")).status, 200);
 const meta = await (await get("/api/meta")).json();
 assert.equal(meta.counts.sales, 2946);
@@ -40,7 +46,7 @@ const r = await fetch(base + "/api/chat", {
 });
 assert.equal(r.status, 200);
 const { answer, conversationId } = await r.json();
-receiptHeaders['X-Answer-Receipt']=answer.receipt;
+receiptHeaders["X-Answer-Receipt"] = answer.receipt;
 assert.equal(answer.metrics[0].value, 230006665);
 assert.match(answer.summary, /Whitefield/);
 const pdf = await get(`/api/answers/${answer.id}/pdf`);

@@ -1,4 +1,5 @@
 import { answerReceipt } from "./history";
+import { request } from "./workspace";
 export const headers = (url = "") => ({
   "X-Access-Key": localStorage.getItem("tabletalk-key") || "",
   ...(url.match(/\/api\/answers\/([^/]+)/)?.[1] &&
@@ -14,7 +15,7 @@ export async function api<T = any>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
-  const r = await fetch(url, {
+  const r = await request(url, {
     ...options,
     headers: {
       ...headers(url),
@@ -34,7 +35,7 @@ export async function api<T = any>(
   return r.json();
 }
 export async function download(url: string, name: string) {
-  const r = await fetch(url, { headers: headers(url) });
+  const r = await request(url, { headers: headers(url) });
   if (!r.ok) throw new Error("Download failed. Please try again.");
   const blob = await r.blob();
   const href = URL.createObjectURL(blob);

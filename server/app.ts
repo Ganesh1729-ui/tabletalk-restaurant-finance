@@ -4,6 +4,9 @@ import multer from "multer";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
+import { importWorkspace, resolveWorkspace } from "./workspaces.ts";
+import { describeTables } from "./workbook.ts";
+import type { Data } from "./types.ts";
 import { loadData } from "./data.ts";
 import { planQuestion } from "./planner.ts";
 import { calculate } from "./finance.ts";
@@ -22,7 +25,7 @@ import {
 const data = await loadData();
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "4mb" }));
 app.use((_req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Referrer-Policy", "same-origin");
@@ -43,6 +46,61 @@ app.use("/api", (req, res, next) => {
       .json({ error: "Enter the workspace access key in Settings." });
   next();
 });
+const reqData = (res: express.Response): Data =>
+  res.locals.workbook?.data || data;
+app.use(async (req, res, next) => {
+  if (req.path !== "/api/workspaces/request") return next();
+  const body = z
+    .object({
+      sourceToken: z.string().max(2900000),
+      path: z.string().max(300),
+      method: z.enum(["GET", "POST", "DELETE"]).default("GET"),
+      payload: z.any().optional(),
+      receipt: z.string().max(64000).optional(),
+    })
+    .parse(req.body);
+  if (
+    !/^\/api\/(meta|chat|workbook|conversations(?:\/[^/?]+)?|sources\/[^?]+|answers\/[^/]+\/(pdf|csv|evidence))(?:\?.*)?$/.test(
+      body.path,
+    )
+  )
+    throw new Error("Invalid workbook request.");
+  res.locals.workbook = await resolveWorkspace(body.sourceToken);
+  req.url = body.path;
+  req.method = body.method;
+  req.body = body.payload || {};
+  if (body.receipt) req.headers["x-answer-receipt"] = body.receipt;
+  next();
+});
+const excelUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+app.post(
+  "/api/workspaces/upload",
+  excelUpload.single("workbook"),
+  async (req, res) => {
+    if (!req.file || !req.file.originalname.toLowerCase().endsWith(".xlsx"))
+      return res
+        .status(400)
+        .json({ error: "Choose an Excel .xlsx file, up to 2 MB." });
+    try {
+      const { token, data: uploaded } = await importWorkspace(
+        req.file.buffer,
+        req.file.originalname,
+      );
+      res.json({
+        sourceToken: token,
+        hash: uploaded.hash,
+        filename: uploaded.filename,
+      });
+    } catch (e) {
+      res.status(400).json({
+        error: e instanceof Error ? e.message : "Could not read workbook.",
+      });
+    }
+  },
+);
 const limits = new Map<string, { start: number; count: number }>();
 app.use("/api/chat", (req, res, next) => {
   const key = req.ip || "local";
@@ -61,9 +119,12 @@ app.use("/api/chat", (req, res, next) => {
 app.get("/api/health", (_req, res) =>
   res.json({ ok: true, checksPassed: data.checks.every((c) => c.passed) }),
 );
-app.get("/api/meta", (_req, res) =>
-  res.json({
-    company: "Namma Oota Kitchens",
+app.get("/api/meta", (_req, res) => {
+  const data = reqData(res);
+  return res.json({
+    generic: !!data.generic,
+    tables: describeTables(data),
+    company: data.generic ? "Uploaded workbook" : "Namma Oota Kitchens",
     filename: data.filename,
     hash: data.hash,
     asOf: data.asOf,
@@ -90,32 +151,37 @@ app.get("/api/meta", (_req, res) =>
       telegram: !!process.env.TELEGRAM_BOT_TOKEN,
       telegramUsername: process.env.TELEGRAM_BOT_USERNAME || null,
     },
-  }),
+  });
+});
+app.get("/api/conversations", (_req, res) =>
+  res.json(res.locals.workbook ? [] : conversations()),
 );
-app.get("/api/conversations", (_req, res) => res.json(conversations()));
 app.get("/api/conversations/:id", (req, res) =>
-  res.json(history(req.params.id)),
+  res.json(res.locals.workbook ? [] : history(req.params.id)),
 );
 app.delete("/api/conversations/:id", (req, res) => {
-  removeConversation(req.params.id);
+  if (!res.locals.workbook) removeConversation(req.params.id);
   res.json({ ok: true });
 });
 app.post("/api/chat", async (req, res) => {
+  const data = reqData(res);
   const { message, conversationId } = z
     .object({
       message: z.string().trim().min(1).max(2000),
       conversationId: z.string().min(1).max(150).optional(),
-      contextReceipt: z.string().max(16000).optional(),
+      contextReceipt: z.string().max(64000).optional(),
     })
     .parse(req.body);
   const id = conversationId || randomUUID();
   const context = req.body.contextReceipt
     ? restoreAnswer(req.body.contextReceipt, data).plan
-    : prior(id);
+    : res.locals.workbook
+      ? undefined
+      : prior(id);
   const plan = await planQuestion(message, data, context);
   const answer = calculate(message, plan, data);
   answer.receipt = signAnswer(answer, data);
-  save(id, answer);
+  if (!res.locals.workbook) save(id, answer);
   res.json({ conversationId: id, answer });
 });
 const csv = (v: unknown) => {
@@ -124,7 +190,7 @@ const csv = (v: unknown) => {
     '"' + (/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replaceAll('"', '""') + '"'
   );
 };
-function requestAnswer(req: express.Request) {
+function requestAnswer(req: express.Request, data: Data) {
   const receipt = req.headers["x-answer-receipt"];
   if (typeof receipt === "string") {
     const answer = restoreAnswer(receipt, data);
@@ -135,7 +201,7 @@ function requestAnswer(req: express.Request) {
   return getAnswer(String(req.params.id));
 }
 app.get("/api/answers/:id/pdf", async (req, res) => {
-  const a = requestAnswer(req);
+  const a = requestAnswer(req, reqData(res));
   if (!a) return res.status(404).json({ error: "Answer not found." });
   res.set("Content-Type", "application/pdf");
   res.set(
@@ -145,7 +211,8 @@ app.get("/api/answers/:id/pdf", async (req, res) => {
   res.send(await answerPdf(a));
 });
 app.get("/api/answers/:id/evidence", (req, res) => {
-  const a = requestAnswer(req);
+  const data = reqData(res);
+  const a = requestAnswer(req, reqData(res));
   if (!a) return res.status(404).json({ error: "Answer not found." });
   const grouped = a.sources.map((s) => ({
     sheet: s.sheet,
@@ -156,7 +223,8 @@ app.get("/api/answers/:id/evidence", (req, res) => {
   res.json({ hash: data.hash, sources: grouped });
 });
 app.get("/api/answers/:id/csv", (req, res) => {
-  const a = requestAnswer(req);
+  const data = reqData(res);
+  const a = requestAnswer(req, reqData(res));
   if (!a) return res.status(404).json({ error: "Answer not found." });
   const lines = [
     ["Source sheet", "Excel row", "Field", "Value"].map(csv).join(","),
@@ -175,6 +243,7 @@ app.get("/api/answers/:id/csv", (req, res) => {
   res.send("\uFEFF" + lines.join("\r\n"));
 });
 app.get("/api/sources/:sheet", (req, res) => {
+  const data = reqData(res);
   const rows = data.sheets[req.params.sheet];
   if (!rows) return res.status(404).json({ error: "Sheet not found." });
   const skip = Math.max(0, Number(req.query.offset) || 0);
@@ -184,9 +253,17 @@ app.get("/api/sources/:sheet", (req, res) => {
     rows: rows.slice(skip, skip + 50),
   });
 });
-app.get("/api/workbook", (_req, res) =>
-  res.download(path.resolve(process.env.DATA_FILE || data.filename)),
-);
+app.get("/api/workbook", (_req, res) => {
+  if (res.locals.workbook) {
+    res.type(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.attachment(reqData(res).filename);
+    res.send(res.locals.workbook.buffer);
+    return;
+  }
+  res.download(path.resolve(process.env.DATA_FILE || data.filename));
+});
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: (process.env.VERCEL ? 3 : 20) * 1024 * 1024 },
@@ -214,11 +291,9 @@ app.use(
     _next: express.NextFunction,
   ) => {
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
-      res
-        .status(413)
-        .json({
-          error: `Please use an audio clip smaller than ${process.env.VERCEL ? "3" : "20"} MB.`,
-        });
+      res.status(413).json({
+        error: `Please use a file smaller than ${_req.path.includes("workspaces/upload") ? "2" : process.env.VERCEL ? "3" : "20"} MB.`,
+      });
       return;
     }
     console.error(err.message);

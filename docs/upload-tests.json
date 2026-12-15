@@ -1,0 +1,110 @@
+{
+  "url": "https://tabletalk-finance.vercel.app",
+  "date": "2026-12-15T14:38:42.173Z",
+  "cases": [
+    {
+      "question": "Rank the top 3 outlets by November net sales excluding catering and compare with October as a percentage.",
+      "workbook": "sample",
+      "answer": [
+        {
+          "Outlet": "North",
+          "net_sales": 35000000,
+          "net_sales_previous": 20000000,
+          "net_sales_change": 15000000,
+          "net_sales_growth": 75
+        },
+        {
+          "Outlet": "East",
+          "net_sales": 24000000,
+          "net_sales_previous": 30000000,
+          "net_sales_change": -6000000,
+          "net_sales_growth": -20
+        },
+        {
+          "Outlet": "South",
+          "net_sales": 18000000,
+          "net_sales_previous": 15000000,
+          "net_sales_change": 3000000,
+          "net_sales_growth": 20
+        }
+      ]
+    },
+    {
+      "question": "Show unpaid invoices above 50000 rupees that are more than 30 days overdue, grouped by category.",
+      "answer": [
+        {
+          "Category": "Produce",
+          "outstanding": 7000000,
+          "invoices": 1
+        }
+      ]
+    },
+    {
+      "question": "What is the average order value by channel in November? Show total net sales and orders. Sort by average order value descending.",
+      "answer": [
+        {
+          "Channel": "Catering",
+          "total_net_sales": 8000000,
+          "total_orders": 50,
+          "average_order_ value": 160000
+        },
+        {
+          "Channel": "Direct",
+          "total_net_sales": 44000000,
+          "total_orders": 360,
+          "average_order_ value": 122222
+        },
+        {
+          "Channel": "Zomato",
+          "total_net_sales": 33000000,
+          "total_orders": 280,
+          "average_order_ value": 117857
+        }
+      ]
+    },
+    {
+      "question": "And October, excluding catering?",
+      "answer": [
+        {
+          "Channel": "Direct",
+          "total_net_sales": 40000000,
+          "total_orders": 300,
+          "average_order_value": 133333
+        },
+        {
+          "Channel": "Zomato",
+          "total_net_sales": 25000000,
+          "total_orders": 230,
+          "average_order_value": 108696
+        }
+      ]
+    },
+    {
+      "question": "Rank the top 3 outlets by November net sales excluding catering and compare with October as a percentage.",
+      "workbook": "changed",
+      "answer": [
+        {
+          "Outlet": "East",
+          "net_sales": 54000000,
+          "net_sales_previous": 30000000,
+          "net_sales_change": 24000000,
+          "net_sales_growth": 80
+        },
+        {
+          "Outlet": "North",
+          "net_sales": 35000000,
+          "net_sales_previous": 20000000,
+          "net_sales_change": 15000000,
+          "net_sales_growth": 75
+        },
+        {
+          "Outlet": "South",
+          "net_sales": 18000000,
+          "net_sales_previous": 15000000,
+          "net_sales_change": 3000000,
+          "net_sales_growth": 20
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 export type Cell = string | number | boolean | null;
+export type ColumnType =
+  "text" | "number" | "money" | "date" | "percent" | "boolean";
 export type RawRow = { row: number; values: Record<string, Cell> };
 export type Ref = { sheet: string; row: number };
 export type Outlet = {
@@ -76,6 +78,8 @@ export type Issue = {
   refs: Ref[];
 };
 export type Data = {
+  generic?: boolean;
+  columnTypes?: Record<string, Record<string, ColumnType>>;
   filename: string;
   hash: string;
   loadedAt: string;
@@ -96,6 +100,7 @@ export type Data = {
   }[];
 };
 export type Intent =
+  | "analysis"
   | "aggregator"
   | "vendors"
   | "sales"
@@ -106,6 +111,7 @@ export type Intent =
   | "quality"
   | "help";
 export type Plan = {
+  analysis?: import("./query-schema.ts").AnalysisPlan;
   intent: Intent;
   month: string;
   aggregator: "Zomato" | "Swiggy";
@@ -131,6 +137,14 @@ export type SourceGroup = {
   description: string;
 };
 export type Answer = {
+  sourceHash?: string;
+  sourceFilename?: string;
+  sections?: {
+    title: string;
+    columns: Column[];
+    rows: Record<string, string | number>[];
+    notes: string[];
+  }[];
   receipt?: string;
   id: string;
   question: string;

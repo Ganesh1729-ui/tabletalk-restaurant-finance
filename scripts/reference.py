@@ -89,6 +89,22 @@ reference['bankClosing'] = paise(bank[-1]['G'])
 reference['afterOverduePayment'] = reference['bankClosing'] - reference['overdue']
 reference['afterAllPayments'] = reference['bankClosing'] - reference['outstanding']
 reference['cateringOutstanding'] = sum(paise(r['L']) - paise(r['O']) for n, r in sheets['Catering invoices'] if n > 1 and r.get('A'))
+reference['advanced'] = {'salesWithoutCatering': {}, 'overdueLargeByCategory': {}, 'pettyWhitefieldNovember': {'total': 0, 'noBill': 0}}
+for month in ('2026-09', '2026-10', '2026-11'):
+    rs = [r for r in sales if day(r['A']).startswith(month) and r['F'] != 'Catering']
+    reference['advanced']['salesWithoutCatering'][month] = {name: sum(paise(r['K']) for r in rs if r['E'] == name) for name in sorted(set(r['E'] for r in rs))}
+for r in invoices:
+    balance = paise(r['N']) - paise(r['P'])
+    if balance > 5000000 and day(r['O']) < '2026-10-31':
+        category = r['G']
+        bucket = reference['advanced']['overdueLargeByCategory'].setdefault(category, {'outstanding': 0, 'invoices': 0})
+        bucket['outstanding'] += balance
+        bucket['invoices'] += 1
+for n, r in sheets['Petty cash']:
+    if n > 1 and r.get('A') and day(r['A']).startswith('2026-11') and r.get('B') in ('Whitefield', 'BLR04'):
+        reference['advanced']['pettyWhitefieldNovember']['total'] += paise(r['E'])
+        if r.get('F') == 'No':
+            reference['advanced']['pettyWhitefieldNovember']['noBill'] += paise(r['E'])
 output = ROOT / 'tests' / 'fixtures' / 'workbook-reference.json'
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(reference, indent=2) + '\n', encoding='utf-8')

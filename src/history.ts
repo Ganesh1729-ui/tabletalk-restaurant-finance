@@ -1,8 +1,18 @@
 import type { Answer } from "../server/types";
-const key = "tabletalk-history-v2";
+let key = "tabletalk-history-v2";
 type Saved = Record<string, Answer[]>;
 let memory: Saved | undefined;
 function read(): Saved {
+  const next =
+    "tabletalk-history-v2" +
+    (localStorage.getItem("tabletalk-source") &&
+    localStorage.getItem("tabletalk-source") !== "default"
+      ? "-" + localStorage.getItem("tabletalk-source")
+      : "");
+  if (next !== key) {
+    key = next;
+    memory = undefined;
+  }
   if (memory) return memory;
   try {
     memory = JSON.parse(localStorage.getItem(key) || "{}");

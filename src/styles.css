@@ -3139,3 +3139,154 @@ nav > button svg {
     min-width: 0;
   }
 }
+
+/* Workbook controls and analytical results */
+.workbook-panel {
+  padding: 22px;
+  border: 1px solid #d5ded4;
+  background: #f2f5ef;
+  border-radius: 10px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.workbook-panel strong {
+  font-size: 16px;
+}
+.workbook-panel > span {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workbook-panel p,
+.workbook-panel small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #56665b;
+  margin: 0;
+}
+.workbook-panel a,
+.workbook-tools a {
+  font-size: 13px;
+  color: #245c40;
+  text-underline-offset: 3px;
+}
+.workbook-panel .secondary-button {
+  justify-content: center;
+  font-size: 13px;
+  padding: 10px;
+}
+.workbook-tools {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+.text-button {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  color: #245c40;
+  font-size: 12px;
+  padding: 0;
+  text-align: left;
+}
+.import-details {
+  padding: 20px 0;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.import-details p {
+  max-width: 700px;
+}
+.analysis-section {
+  margin: 28px 0 20px;
+}
+.analysis-section h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.analysis-section details {
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 12px;
+  color: #55665c;
+}
+.analysis-section summary {
+  cursor: pointer;
+}
+.answer-summary {
+  white-space: pre-line;
+  line-height: 1.8 !important;
+}
+.answer-table th,
+.answer-table td {
+  font-size: 12px !important;
+}
+.method-notes p {
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+  overflow-wrap: anywhere;
+}
+.hero h1 {
+  font-family: inherit !important;
+  font-size: 42px !important;
+  line-height: 1.18 !important;
+  letter-spacing: -1.5px !important;
+}
+.hero h1 span {
+  font-family: inherit !important;
+  font-style: normal !important;
+  color: #315d44 !important;
+}
+.hero-copy > p {
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+  max-width: 430px;
+}
+.question-tag {
+  display: none !important;
+}
+.question-card {
+  border-radius: 8px !important;
+}
+.welcome-foot {
+  font-size: 12px;
+}
+.upload-header {
+  font-size: 12px !important;
+}
+.answer-verified {
+  font-size: 10px !important;
+}
+.hero {
+  align-items: start !important;
+  gap: 28px !important;
+}
+.connected-file {
+  overflow-wrap: anywhere;
+}
+.question-card p {
+  color: #54665b !important;
+}
+@media (max-width: 850px) {
+  .hero {
+    flex-direction: column !important;
+  }
+  .workbook-panel {
+    width: 100%;
+  }
+  .hero h1 {
+    font-size: 34px !important;
+  }
+  .header-actions .upload-header {
+    padding: 7px !important;
+    font-size: 11px !important;
+  }
+  .header-actions .data-badge {
+    display: none !important;
+  }
+}

@@ -117,7 +117,7 @@ export async function generateJson(
               response_format: { type: "json_object" },
               ...(groq
                 ? {
-                    max_completion_tokens: 2048,
+                    max_completion_tokens: 4096,
                     ...(config.model.includes("gpt-oss")
                       ? { reasoning_effort: "low" }
                       : {}),
