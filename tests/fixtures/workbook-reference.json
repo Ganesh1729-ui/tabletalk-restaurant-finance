@@ -1,0 +1,568 @@
+{
+  "sha256": "aa3669e35b69ef186636f85346d71748bae28ee98507c3342c2af2d8dbbad1c5",
+  "sales": {
+    "2026-09": {
+      "total": 1457864900,
+      "orders": 30702,
+      "outlets": {
+        "Electronic City": 85702200,
+        "HSR Layout": 173451600,
+        "Indiranagar": 214787600,
+        "JP Nagar": 154000700,
+        "Jayanagar": 187628800,
+        "Koramangala": 269056100,
+        "Malleshwaram": 158849800,
+        "Whitefield": 214388100
+      },
+      "channels": {
+        "Catering": 74705600,
+        "Dine-in": 620843500,
+        "Swiggy": 299043900,
+        "Takeaway": 200841400,
+        "Zomato": 262430500
+      }
+    },
+    "2026-10": {
+      "total": 1637511900,
+      "orders": 33610,
+      "outlets": {
+        "Electronic City": 93616800,
+        "HSR Layout": 189079100,
+        "Indiranagar": 273339100,
+        "JP Nagar": 167712300,
+        "Jayanagar": 211138200,
+        "Koramangala": 291085100,
+        "Malleshwaram": 178581200,
+        "Whitefield": 232960100
+      },
+      "channels": {
+        "Catering": 116642200,
+        "Dine-in": 685965100,
+        "Swiggy": 330749700,
+        "Takeaway": 215793800,
+        "Zomato": 288361100
+      }
+    },
+    "2026-11": {
+      "total": 1458835100,
+      "orders": 30572,
+      "outlets": {
+        "Electronic City": 87407400,
+        "HSR Layout": 169133100,
+        "Indiranagar": 234894900,
+        "JP Nagar": 151028900,
+        "Jayanagar": 205453400,
+        "Koramangala": 240131900,
+        "Malleshwaram": 159573300,
+        "Whitefield": 211212200
+      },
+      "channels": {
+        "Catering": 85235000,
+        "Dine-in": 599806900,
+        "Swiggy": 311593000,
+        "Takeaway": 191626700,
+        "Zomato": 270573500
+      }
+    }
+  },
+  "payouts": {
+    "2026-09": {
+      "Zomato": {
+        "received": 131669994,
+        "expected": 131669994,
+        "net": 175655300,
+        "outlets": {
+          "Electronic City": {
+            "received": 12441529,
+            "expected": 12441529,
+            "net": 17223500
+          },
+          "HSR Layout": {
+            "received": 15985561,
+            "expected": 15985561,
+            "net": 20983700
+          },
+          "Indiranagar": {
+            "received": 19825468,
+            "expected": 19825468,
+            "net": 26678200
+          },
+          "JP Nagar": {
+            "received": 14481836,
+            "expected": 14481836,
+            "net": 19137400
+          },
+          "Jayanagar": {
+            "received": 16400183,
+            "expected": 16400183,
+            "net": 21514000
+          },
+          "Koramangala": {
+            "received": 20075793,
+            "expected": 20075793,
+            "net": 26835900
+          },
+          "Malleshwaram": {
+            "received": 14610876,
+            "expected": 14610876,
+            "net": 19365500
+          },
+          "Whitefield": {
+            "received": 17848748,
+            "expected": 17848748,
+            "net": 23917100
+          }
+        }
+      },
+      "Swiggy": {
+        "received": 197611343,
+        "expected": 198187343,
+        "net": 271378600,
+        "outlets": {
+          "Electronic City": {
+            "received": 19741889,
+            "expected": 19741889,
+            "net": 27071800
+          },
+          "HSR Layout": {
+            "received": 24159141,
+            "expected": 24159141,
+            "net": 32795700
+          },
+          "Indiranagar": {
+            "received": 28823689,
+            "expected": 29063689,
+            "net": 40260600
+          },
+          "JP Nagar": {
+            "received": 21393982,
+            "expected": 21489982,
+            "net": 29185800
+          },
+          "Jayanagar": {
+            "received": 25451922,
+            "expected": 25451922,
+            "net": 34422400
+          },
+          "Koramangala": {
+            "received": 30434538,
+            "expected": 30434538,
+            "net": 42418900
+          },
+          "Malleshwaram": {
+            "received": 22050646,
+            "expected": 22290646,
+            "net": 30207800
+          },
+          "Whitefield": {
+            "received": 25555536,
+            "expected": 25555536,
+            "net": 35015600
+          }
+        }
+      }
+    },
+    "2026-10": {
+      "Zomato": {
+        "received": 230006665,
+        "expected": 242019277,
+        "net": 322757900,
+        "outlets": {
+          "Electronic City": {
+            "received": 23367109,
+            "expected": 23367109,
+            "net": 31352700
+          },
+          "HSR Layout": {
+            "received": 29602922,
+            "expected": 29602922,
+            "net": 38988100
+          },
+          "Indiranagar": {
+            "received": 35397264,
+            "expected": 35397264,
+            "net": 47833900
+          },
+          "JP Nagar": {
+            "received": 25302871,
+            "expected": 25302871,
+            "net": 33280300
+          },
+          "Jayanagar": {
+            "received": 31399651,
+            "expected": 31399651,
+            "net": 41388800
+          },
+          "Koramangala": {
+            "received": 38051639,
+            "expected": 38051639,
+            "net": 50958900
+          },
+          "Malleshwaram": {
+            "received": 21898136,
+            "expected": 27414321,
+            "net": 36145900
+          },
+          "Whitefield": {
+            "received": 24987073,
+            "expected": 31483500,
+            "net": 42809300
+          }
+        }
+      },
+      "Swiggy": {
+        "received": 215709489,
+        "expected": 216024489,
+        "net": 297923300,
+        "outlets": {
+          "Electronic City": {
+            "received": 20425238,
+            "expected": 20425238,
+            "net": 29409300
+          },
+          "HSR Layout": {
+            "received": 26443113,
+            "expected": 26758113,
+            "net": 36324200
+          },
+          "Indiranagar": {
+            "received": 32330301,
+            "expected": 32330301,
+            "net": 45023400
+          },
+          "JP Nagar": {
+            "received": 23172150,
+            "expected": 23172150,
+            "net": 31379700
+          },
+          "Jayanagar": {
+            "received": 27738093,
+            "expected": 27738093,
+            "net": 37554900
+          },
+          "Koramangala": {
+            "received": 32718484,
+            "expected": 32718484,
+            "net": 45386100
+          },
+          "Malleshwaram": {
+            "received": 25157734,
+            "expected": 25157734,
+            "net": 34065100
+          },
+          "Whitefield": {
+            "received": 27724376,
+            "expected": 27724376,
+            "net": 38780600
+          }
+        }
+      }
+    },
+    "2026-11": {
+      "Zomato": {
+        "received": 188179909,
+        "expected": 188739909,
+        "net": 252037900,
+        "outlets": {
+          "Electronic City": {
+            "received": 18864320,
+            "expected": 18864320,
+            "net": 25503700
+          },
+          "HSR Layout": {
+            "received": 22508943,
+            "expected": 22508943,
+            "net": 29539900
+          },
+          "Indiranagar": {
+            "received": 27751322,
+            "expected": 27751322,
+            "net": 37799900
+          },
+          "JP Nagar": {
+            "received": 20226496,
+            "expected": 20226496,
+            "net": 26784400
+          },
+          "Jayanagar": {
+            "received": 23817479,
+            "expected": 23817479,
+            "net": 31392500
+          },
+          "Koramangala": {
+            "received": 28518612,
+            "expected": 29078612,
+            "net": 39297000
+          },
+          "Malleshwaram": {
+            "received": 21534884,
+            "expected": 21534884,
+            "net": 28400900
+          },
+          "Whitefield": {
+            "received": 24957853,
+            "expected": 24957853,
+            "net": 33319600
+          }
+        }
+      },
+      "Swiggy": {
+        "received": 211738893,
+        "expected": 211738893,
+        "net": 290883000,
+        "outlets": {
+          "Electronic City": {
+            "received": 20663854,
+            "expected": 20663854,
+            "net": 28589200
+          },
+          "HSR Layout": {
+            "received": 25727250,
+            "expected": 25727250,
+            "net": 34896200
+          },
+          "Indiranagar": {
+            "received": 30626086,
+            "expected": 30626086,
+            "net": 43333900
+          },
+          "JP Nagar": {
+            "received": 22956822,
+            "expected": 22956822,
+            "net": 31102000
+          },
+          "Jayanagar": {
+            "received": 27016137,
+            "expected": 27016137,
+            "net": 36720500
+          },
+          "Koramangala": {
+            "received": 32967644,
+            "expected": 32967644,
+            "net": 45128000
+          },
+          "Malleshwaram": {
+            "received": 24064409,
+            "expected": 24064409,
+            "net": 32789300
+          },
+          "Whitefield": {
+            "received": 27716691,
+            "expected": 27716691,
+            "net": 38323900
+          }
+        }
+      }
+    }
+  },
+  "vendors": {
+    "V001": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V002": {
+      "balance": 9147600,
+      "overdue": 0
+    },
+    "V003": {
+      "balance": 5702000,
+      "overdue": 5702000
+    },
+    "V004": {
+      "balance": 32856600,
+      "overdue": 9814350
+    },
+    "V005": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V006": {
+      "balance": 9201820,
+      "overdue": 9201820
+    },
+    "V007": {
+      "balance": 868840,
+      "overdue": 868840
+    },
+    "V008": {
+      "balance": 5560160,
+      "overdue": 0
+    },
+    "V009": {
+      "balance": 4225580,
+      "overdue": 0
+    },
+    "V010": {
+      "balance": 3770550,
+      "overdue": 1079400
+    },
+    "V011": {
+      "balance": 6870000,
+      "overdue": 0
+    },
+    "V012": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V013": {
+      "balance": 12649000,
+      "overdue": 0
+    },
+    "V014": {
+      "balance": 49614600,
+      "overdue": 0
+    },
+    "V015": {
+      "balance": 5488180,
+      "overdue": 5488180
+    },
+    "V016": {
+      "balance": 4396680,
+      "overdue": 4396680
+    },
+    "V017": {
+      "balance": 1934060,
+      "overdue": 337520
+    },
+    "V018": {
+      "balance": 9370380,
+      "overdue": 9370380
+    },
+    "V019": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V020": {
+      "balance": 4188450,
+      "overdue": 4188450
+    },
+    "V021": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V022": {
+      "balance": 28897050,
+      "overdue": 10850700
+    },
+    "V023": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V024": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V025": {
+      "balance": 7904960,
+      "overdue": 7904960
+    },
+    "V026": {
+      "balance": 4740060,
+      "overdue": 4740060
+    },
+    "V027": {
+      "balance": 4295200,
+      "overdue": 2154680
+    },
+    "V028": {
+      "balance": 3506960,
+      "overdue": 3506960
+    },
+    "V029": {
+      "balance": 3105180,
+      "overdue": 3105180
+    },
+    "V030": {
+      "balance": 5069000,
+      "overdue": 1505300
+    },
+    "V031": {
+      "balance": 7378000,
+      "overdue": 0
+    },
+    "V032": {
+      "balance": 9272550,
+      "overdue": 0
+    },
+    "V033": {
+      "balance": 5245000,
+      "overdue": 5245000
+    },
+    "V034": {
+      "balance": 41822550,
+      "overdue": 14208600
+    },
+    "V035": {
+      "balance": 10146820,
+      "overdue": 0
+    },
+    "V036": {
+      "balance": 4671160,
+      "overdue": 4671160
+    },
+    "V037": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V038": {
+      "balance": 9722460,
+      "overdue": 2918580
+    },
+    "V039": {
+      "balance": 2354840,
+      "overdue": 2354840
+    },
+    "V040": {
+      "balance": 0,
+      "overdue": 0
+    },
+    "V041": {
+      "balance": 1150000,
+      "overdue": 1150000
+    },
+    "V042": {
+      "balance": 17130750,
+      "overdue": 9710400
+    },
+    "V043": {
+      "balance": 23297000,
+      "overdue": 17379000
+    },
+    "V044": {
+      "balance": 14793450,
+      "overdue": 14793450
+    },
+    "V045": {
+      "balance": 8198640,
+      "overdue": 8198640
+    },
+    "V046": {
+      "balance": 3209600,
+      "overdue": 3209600
+    },
+    "V047": {
+      "balance": 4309360,
+      "overdue": 2546440
+    },
+    "V048": {
+      "balance": 6703580,
+      "overdue": 0
+    },
+    "V049": {
+      "balance": 20822280,
+      "overdue": 7876500
+    },
+    "V050": {
+      "balance": 7530600,
+      "overdue": 7530600
+    }
+  },
+  "outstanding": 421121550,
+  "overdue": 186008270,
+  "vendorCount": 41,
+  "overdueVendorCount": 31,
+  "bankClosing": 1916503195,
+  "afterOverduePayment": 1730494925,
+  "afterAllPayments": 1495381645,
+  "cateringOutstanding": 142017260
+}

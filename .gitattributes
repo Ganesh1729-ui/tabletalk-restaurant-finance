@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.xlsx -text
+*.png -text
+*.webm -text
+*.pdf -text

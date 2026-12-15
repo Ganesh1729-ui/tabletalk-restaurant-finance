@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-15T12:58:11.453Z",
+  "results": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "passed": true,
+      "status": "ok"
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "passed": true,
+      "status": "ok"
+    },
+    {
+      "provider": "openrouter",
+      "model": "openrouter/free",
+      "passed": true,
+      "status": "ok"
+    },
+    {
+      "feature": "voice-transcription",
+      "passed": true,
+      "transcript": "Which outlet did best last month?"
+    }
+  ]
+}

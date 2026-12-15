@@ -1,0 +1,457 @@
+{
+  "source": "Restaurant chain dummy data Sep-Nov 2026.xlsx",
+  "sha256": "aa3669e35b69ef186636f85346d71748bae28ee98507c3342c2af2d8dbbad1c5",
+  "checks": [
+    {
+      "label": "Koramangala Sep net sales",
+      "actual": 269056100,
+      "expected": 269056100,
+      "passed": true
+    },
+    {
+      "label": "Indiranagar Sep net sales",
+      "actual": 214787600,
+      "expected": 214787600,
+      "passed": true
+    },
+    {
+      "label": "HSR Layout Sep net sales",
+      "actual": 173451600,
+      "expected": 173451600,
+      "passed": true
+    },
+    {
+      "label": "Whitefield Sep net sales",
+      "actual": 214388100,
+      "expected": 214388100,
+      "passed": true
+    },
+    {
+      "label": "Jayanagar Sep net sales",
+      "actual": 187628800,
+      "expected": 187628800,
+      "passed": true
+    },
+    {
+      "label": "JP Nagar Sep net sales",
+      "actual": 154000700,
+      "expected": 154000700,
+      "passed": true
+    },
+    {
+      "label": "Malleshwaram Sep net sales",
+      "actual": 158849800,
+      "expected": 158849800,
+      "passed": true
+    },
+    {
+      "label": "Electronic City Sep net sales",
+      "actual": 85702200,
+      "expected": 85702200,
+      "passed": true
+    },
+    {
+      "label": "Koramangala Oct net sales",
+      "actual": 291085100,
+      "expected": 291085100,
+      "passed": true
+    },
+    {
+      "label": "Indiranagar Oct net sales",
+      "actual": 273339100,
+      "expected": 273339100,
+      "passed": true
+    },
+    {
+      "label": "HSR Layout Oct net sales",
+      "actual": 189079100,
+      "expected": 189079100,
+      "passed": true
+    },
+    {
+      "label": "Whitefield Oct net sales",
+      "actual": 232960100,
+      "expected": 232960100,
+      "passed": true
+    },
+    {
+      "label": "Jayanagar Oct net sales",
+      "actual": 211138200,
+      "expected": 211138200,
+      "passed": true
+    },
+    {
+      "label": "JP Nagar Oct net sales",
+      "actual": 167712300,
+      "expected": 167712300,
+      "passed": true
+    },
+    {
+      "label": "Malleshwaram Oct net sales",
+      "actual": 178581200,
+      "expected": 178581200,
+      "passed": true
+    },
+    {
+      "label": "Electronic City Oct net sales",
+      "actual": 93616800,
+      "expected": 93616800,
+      "passed": true
+    },
+    {
+      "label": "Koramangala Nov net sales",
+      "actual": 240131900,
+      "expected": 240131900,
+      "passed": true
+    },
+    {
+      "label": "Indiranagar Nov net sales",
+      "actual": 234894900,
+      "expected": 234894900,
+      "passed": true
+    },
+    {
+      "label": "HSR Layout Nov net sales",
+      "actual": 169133100,
+      "expected": 169133100,
+      "passed": true
+    },
+    {
+      "label": "Whitefield Nov net sales",
+      "actual": 211212200,
+      "expected": 211212200,
+      "passed": true
+    },
+    {
+      "label": "Jayanagar Nov net sales",
+      "actual": 205453400,
+      "expected": 205453400,
+      "passed": true
+    },
+    {
+      "label": "JP Nagar Nov net sales",
+      "actual": 151028900,
+      "expected": 151028900,
+      "passed": true
+    },
+    {
+      "label": "Malleshwaram Nov net sales",
+      "actual": 159573300,
+      "expected": 159573300,
+      "passed": true
+    },
+    {
+      "label": "Electronic City Nov net sales",
+      "actual": 87407400,
+      "expected": 87407400,
+      "passed": true
+    },
+    {
+      "label": "Total net sales",
+      "actual": 4554211900,
+      "expected": 4554211900,
+      "passed": true
+    },
+    {
+      "label": "Purchase invoice totals",
+      "actual": 1079315330,
+      "expected": 1079315330,
+      "passed": true
+    },
+    {
+      "label": "Vendor outstanding",
+      "actual": 421121550,
+      "expected": 421121550,
+      "passed": true
+    },
+    {
+      "label": "Closing bank balance",
+      "actual": 1916503195,
+      "expected": 1916503195,
+      "passed": true
+    },
+    {
+      "label": "Bank roll-forward",
+      "actual": 1916503195,
+      "expected": 1916503195,
+      "passed": true
+    },
+    {
+      "label": "Payout formula checks",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Sales arithmetic checks",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Invoice balance checks",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Settlement to POS checks",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Payout bank reference checks",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Duplicate settlement IDs",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "label": "Duplicate vendor invoice keys",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    }
+  ],
+  "answers": [
+    {
+      "question": "How much did Zomato pay us in October, and does it match our sales?",
+      "summary": "Zomato paid ₹23,00,066.65 in October 2026. ₹1,20,126.12 is unreceived or short against the settlement amounts due. Bank credits match the received amount by UTR.",
+      "metrics": [
+        {
+          "label": "Received in bank",
+          "value": 230006665,
+          "type": "money",
+          "detail": "By payout date"
+        },
+        {
+          "label": "Expected payout",
+          "value": 242019277,
+          "type": "money",
+          "detail": "For the same settlements"
+        },
+        {
+          "label": "Unreceived / short",
+          "value": 12012612,
+          "type": "money",
+          "detail": "Needs follow-up"
+        }
+      ],
+      "notes": [
+        "Whitefield has the biggest unresolved settlement gap: ₹64,964.27.",
+        "Calendar-month Zomato net sales: ₹28,83,611.00 (excludes customer GST). Cash received is ₹5,83,544.35 below those sales; that difference includes deductions and settlement timing, so it is not all missing money.",
+        "Matched settlement-period POS sales = ₹32,27,579.00; settlement net order value = ₹32,27,579.00. Deduct commission ₹6,45,515.80, GST on commission ₹1,16,192.84, penalties ₹10,450.00, ads ₹32,000.00, and TDS ₹3,227.59: ₹32,27,579.00 − ₹8,07,386.23 = ₹24,20,192.77 expected.",
+        "Only settlements with payout dates in October 2026 are included above. Their sales periods may cross month boundaries. Blank received amounts count as zero cash received as of 30 November 2026."
+      ],
+      "sources": [
+        {
+          "sheet": "Aggregator payouts",
+          "count": 40,
+          "ranges": "58–65, 74–81, 90–97, 106–113, 122–129",
+          "description": "40 original rows used in this answer"
+        },
+        {
+          "sheet": "Daily sales",
+          "count": 328,
+          "ranges": "652, 657, 661, 665, 669, 673, 677, 681, 685, 689, 693, 697, 701, 705, 709, 713, 717, 721, 725, 729, 733, 737, 741, 745, 749, 753, 757, 761, 765, 769, 773, 777, 781, 785, 789, 793, 797, 801, 805, 809, 813, 817, 821, 825, 829, 833, 837, 841, 845, 849, 853, 857, 861, 865, 869, 873, 877, 881, 885, 889, 893, 898, 902, 906, 910, 914, 918, 922, 926, 930, 934, 938, 942, 947, 951, 955, 959, 963, 967, 971, 975, 979, 983, 987, 991, 995, 999, 1003, 1007, 1011, 1015, 1019, 1023, 1028, 1032, 1036, 1040, 1044, 1048, 1052, 1057, 1061, 1065, 1069, 1073, 1077, 1081, 1085, 1089, 1093, 1097, 1101, 1105, 1109, 1113, 1117, 1121, 1125, 1129, 1133, 1137, 1142, 1146, 1150, 1154, 1158, 1162, 1166, 1170, 1175, 1179, 1183, 1187, 1191, 1195, 1199, 1203, 1207, 1211, 1215, 1219, 1223, 1227, 1231, 1235, 1239, 1243, 1247, 1251, 1255, 1259, 1263, 1267, 1271, 1275, 1279, 1283, 1287, 1291, 1295, 1299, 1303, 1307, 1311, 1315, 1319, 1323, 1327, 1331, 1335, 1339, 1343, 1347, 1351, 1355, 1359, 1363, 1367, 1371, 1375, 1379, 1383, 1387, 1391, 1395, 1399, 1403, 1407, 1411, 1415, 1419, 1423, 1427, 1431, 1435, 1439, 1443, 1447, 1451, 1455, 1459, 1463, 1467, 1471, 1475, 1479, 1483, 1487, 1491, 1495, 1499, 1503, 1507, 1511, 1515, 1519, 1523, 1527, 1531, 1535, 1540, 1544, 1548, 1552, 1556, 1561, 1565, 1569, 1573, 1577, 1581, 1585, 1589, 1593, 1597, 1601, 1605, 1609, 1613, 1617, 1621, 1625, 1629, 1633, 1637, 1641, 1645, 1649, 1653, 1657, 1661, 1665, 1669, 1673, 1677, 1681, 1685, 1689, 1694, 1698, 1702, 1706, 1710, 1714, 1718, 1722, 1727, 1731, 1735, 1739, 1743, 1747, 1751, 1755, 1759, 1763, 1767, 1771, 1775, 1779, 1783, 1787, 1792, 1796, 1800, 1804, 1808, 1812, 1816, 1820, 1824, 1828, 1833, 1837, 1841, 1845, 1849, 1854, 1858, 1862, 1866, 1870, 1874, 1878, 1882, 1886, 1890, 1894, 1898, 1903, 1907, 1911, 1915, 1920, 1924, 1928, 1932, 1936, 1940, 1944, 1948, 1952, 1956, 1960, 1964, 1968, 1972, 1976",
+          "description": "328 original rows used in this answer"
+        },
+        {
+          "sheet": "Bank statement",
+          "count": 38,
+          "ranges": "673–679, 833–839, 1004–1011, 1169–1176, 1330–1337",
+          "description": "38 original rows used in this answer"
+        },
+        {
+          "sheet": "Outlets",
+          "count": 8,
+          "ranges": "2–9",
+          "description": "8 original rows used in this answer"
+        }
+      ]
+    },
+    {
+      "question": "Which vendors haven’t we paid, and how much do we owe them?",
+      "summary": "41 vendors have ₹42,11,215.50 outstanding across 68 invoices. ₹18,60,082.70 is past its due date.",
+      "metrics": [
+        {
+          "label": "Total outstanding",
+          "value": 421121550,
+          "type": "money"
+        },
+        {
+          "label": "Overdue balance",
+          "value": 186008270,
+          "type": "money"
+        },
+        {
+          "label": "Vendors to pay",
+          "value": 41,
+          "type": "number"
+        }
+      ],
+      "notes": [
+        "Outstanding is recalculated as invoice total including GST minus amount paid, including partially paid invoices. Vendor ID joins bill aliases to the vendor master.",
+        "The source is a 30 November snapshot. An invoice due on 30 November is not overdue that day. Later payments and new invoices are not in this workbook."
+      ],
+      "sources": [
+        {
+          "sheet": "Purchase invoices",
+          "count": 68,
+          "ranges": "6, 8, 18–19, 22, 27, 29–30, 35, 41, 44, 46–47, 50, 55, 57, 68, 72, 77, 79–81, 85, 89, 96–98, 100–102, 104–105, 107–112, 116, 120–121, 123, 125–127, 129–151",
+          "description": "68 original rows used in this answer"
+        },
+        {
+          "sheet": "Vendors",
+          "count": 41,
+          "ranges": "3–5, 7–12, 14–19, 21, 23, 26–37, 39–40, 42–51",
+          "description": "41 original rows used in this answer"
+        }
+      ]
+    },
+    {
+      "question": "Which outlet did best last month?",
+      "summary": "Koramangala led with ₹24,01,319.00 in net sales in November 2026. Total across outlets: ₹1,45,88,351.00.",
+      "metrics": [
+        {
+          "label": "Net sales",
+          "value": 1458835100,
+          "type": "money",
+          "detail": "After discounts, before GST"
+        },
+        {
+          "label": "Orders",
+          "value": 30572,
+          "type": "number"
+        },
+        {
+          "label": "Month-on-month",
+          "value": -10.911481009695258,
+          "type": "percent",
+          "detail": "vs October 2026"
+        }
+      ],
+      "notes": [
+        "“Best” is measured by net sales after discounts and loyalty redemption, before GST. This is a revenue ranking; the data does not establish outlet profitability.",
+        "Catering is already included in Daily sales. Catering invoices are not added again."
+      ],
+      "sources": [
+        {
+          "sheet": "Daily sales",
+          "count": 1976,
+          "ranges": "972–2947",
+          "description": "1976 original rows used in this answer"
+        }
+      ]
+    },
+    {
+      "question": "Compare Zomato payouts to sales for each outlet in October. Which gap is biggest?",
+      "summary": "Zomato paid ₹23,00,066.65 in October 2026. ₹1,20,126.12 is unreceived or short against the settlement amounts due. Bank credits match the received amount by UTR. Whitefield has the largest calendar sales-to-cash difference: ₹1,28,473.27. Whitefield has the largest unresolved settlement gap: ₹64,964.27.",
+      "metrics": [
+        {
+          "label": "Received in bank",
+          "value": 230006665,
+          "type": "money",
+          "detail": "By payout date"
+        },
+        {
+          "label": "Expected payout",
+          "value": 242019277,
+          "type": "money",
+          "detail": "For the same settlements"
+        },
+        {
+          "label": "Unreceived / short",
+          "value": 12012612,
+          "type": "money",
+          "detail": "Needs follow-up"
+        }
+      ],
+      "notes": [
+        "Whitefield has the biggest unresolved settlement gap: ₹64,964.27.",
+        "Calendar-month Zomato net sales: ₹28,83,611.00 (excludes customer GST). Cash received is ₹5,83,544.35 below those sales; that difference includes deductions and settlement timing, so it is not all missing money.",
+        "Matched settlement-period POS sales = ₹32,27,579.00; settlement net order value = ₹32,27,579.00. Deduct commission ₹6,45,515.80, GST on commission ₹1,16,192.84, penalties ₹10,450.00, ads ₹32,000.00, and TDS ₹3,227.59: ₹32,27,579.00 − ₹8,07,386.23 = ₹24,20,192.77 expected.",
+        "Only settlements with payout dates in October 2026 are included above. Their sales periods may cross month boundaries. Blank received amounts count as zero cash received as of 30 November 2026.",
+        "Calendar sales-to-cash difference includes deductions and settlement timing. Unresolved settlement gap compares expected payout with actual receipt for the same settlement cohort."
+      ],
+      "sources": [
+        {
+          "sheet": "Aggregator payouts",
+          "count": 40,
+          "ranges": "58–65, 74–81, 90–97, 106–113, 122–129",
+          "description": "40 original rows used in this answer"
+        },
+        {
+          "sheet": "Daily sales",
+          "count": 328,
+          "ranges": "652, 657, 661, 665, 669, 673, 677, 681, 685, 689, 693, 697, 701, 705, 709, 713, 717, 721, 725, 729, 733, 737, 741, 745, 749, 753, 757, 761, 765, 769, 773, 777, 781, 785, 789, 793, 797, 801, 805, 809, 813, 817, 821, 825, 829, 833, 837, 841, 845, 849, 853, 857, 861, 865, 869, 873, 877, 881, 885, 889, 893, 898, 902, 906, 910, 914, 918, 922, 926, 930, 934, 938, 942, 947, 951, 955, 959, 963, 967, 971, 975, 979, 983, 987, 991, 995, 999, 1003, 1007, 1011, 1015, 1019, 1023, 1028, 1032, 1036, 1040, 1044, 1048, 1052, 1057, 1061, 1065, 1069, 1073, 1077, 1081, 1085, 1089, 1093, 1097, 1101, 1105, 1109, 1113, 1117, 1121, 1125, 1129, 1133, 1137, 1142, 1146, 1150, 1154, 1158, 1162, 1166, 1170, 1175, 1179, 1183, 1187, 1191, 1195, 1199, 1203, 1207, 1211, 1215, 1219, 1223, 1227, 1231, 1235, 1239, 1243, 1247, 1251, 1255, 1259, 1263, 1267, 1271, 1275, 1279, 1283, 1287, 1291, 1295, 1299, 1303, 1307, 1311, 1315, 1319, 1323, 1327, 1331, 1335, 1339, 1343, 1347, 1351, 1355, 1359, 1363, 1367, 1371, 1375, 1379, 1383, 1387, 1391, 1395, 1399, 1403, 1407, 1411, 1415, 1419, 1423, 1427, 1431, 1435, 1439, 1443, 1447, 1451, 1455, 1459, 1463, 1467, 1471, 1475, 1479, 1483, 1487, 1491, 1495, 1499, 1503, 1507, 1511, 1515, 1519, 1523, 1527, 1531, 1535, 1540, 1544, 1548, 1552, 1556, 1561, 1565, 1569, 1573, 1577, 1581, 1585, 1589, 1593, 1597, 1601, 1605, 1609, 1613, 1617, 1621, 1625, 1629, 1633, 1637, 1641, 1645, 1649, 1653, 1657, 1661, 1665, 1669, 1673, 1677, 1681, 1685, 1689, 1694, 1698, 1702, 1706, 1710, 1714, 1718, 1722, 1727, 1731, 1735, 1739, 1743, 1747, 1751, 1755, 1759, 1763, 1767, 1771, 1775, 1779, 1783, 1787, 1792, 1796, 1800, 1804, 1808, 1812, 1816, 1820, 1824, 1828, 1833, 1837, 1841, 1845, 1849, 1854, 1858, 1862, 1866, 1870, 1874, 1878, 1882, 1886, 1890, 1894, 1898, 1903, 1907, 1911, 1915, 1920, 1924, 1928, 1932, 1936, 1940, 1944, 1948, 1952, 1956, 1960, 1964, 1968, 1972, 1976",
+          "description": "328 original rows used in this answer"
+        },
+        {
+          "sheet": "Bank statement",
+          "count": 38,
+          "ranges": "673–679, 833–839, 1004–1011, 1169–1176, 1330–1337",
+          "description": "38 original rows used in this answer"
+        },
+        {
+          "sheet": "Outlets",
+          "count": 8,
+          "ranges": "2–9",
+          "description": "8 original rows used in this answer"
+        }
+      ]
+    },
+    {
+      "question": "Which vendors are overdue, and what happens to cash if we pay them all this week?",
+      "summary": "31 vendors have ₹18,60,082.70 overdue across 39 invoices. Paying these overdue balances would leave ₹1,73,04,949.25 in the operating bank account.",
+      "metrics": [
+        {
+          "label": "Overdue balance",
+          "value": 186008270,
+          "type": "money"
+        },
+        {
+          "label": "Bank after payment",
+          "value": 1730494925,
+          "type": "money"
+        },
+        {
+          "label": "Vendors to pay",
+          "value": 31,
+          "type": "number"
+        }
+      ],
+      "notes": [
+        "Scenario: ₹1,91,65,031.95 closing bank balance − ₹18,60,082.70 selected vendor payments = ₹1,73,04,949.25. No new receipts, operating expenses, or financing assumed. This is a scenario from the snapshot, not a current-week cash forecast.",
+        "Outstanding is recalculated as invoice total including GST minus amount paid, including partially paid invoices. Vendor ID joins bill aliases to the vendor master.",
+        "The source is a 30 November snapshot. An invoice due on 30 November is not overdue that day. Later payments and new invoices are not in this workbook."
+      ],
+      "sources": [
+        {
+          "sheet": "Bank statement",
+          "count": 1,
+          "ranges": "2088",
+          "description": "1 original row used in this answer"
+        },
+        {
+          "sheet": "Purchase invoices",
+          "count": 39,
+          "ranges": "6, 8, 18–19, 22, 27, 29–30, 35, 41, 44, 46–47, 50, 55, 57, 68, 72, 77, 79–81, 97–98, 100–102, 104–105, 107, 109, 111, 123, 125, 129, 135, 139, 141–142",
+          "description": "39 original rows used in this answer"
+        },
+        {
+          "sheet": "Vendors",
+          "count": 31,
+          "ranges": "4–5, 7–8, 11, 16–19, 21, 23, 26–31, 34–35, 37, 39–40, 42–48, 50–51",
+          "description": "31 original rows used in this answer"
+        }
+      ]
+    }
+  ]
+}
