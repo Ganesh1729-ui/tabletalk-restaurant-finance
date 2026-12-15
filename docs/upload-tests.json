@@ -1,6 +1,6 @@
 {
   "url": "https://tabletalk-finance.vercel.app",
-  "date": "2026-12-15T14:38:42.173Z",
+  "date": "2026-12-15T14:45:27.474Z",
   "cases": [
     {
       "question": "Rank the top 3 outlets by November net sales excluding catering and compare with October as a percentage.",
@@ -46,19 +46,19 @@
           "Channel": "Catering",
           "total_net_sales": 8000000,
           "total_orders": 50,
-          "average_order_ value": 160000
+          "avg_order_value": 160000
         },
         {
           "Channel": "Direct",
           "total_net_sales": 44000000,
           "total_orders": 360,
-          "average_order_ value": 122222
+          "avg_order_value": 122222
         },
         {
           "Channel": "Zomato",
           "total_net_sales": 33000000,
           "total_orders": 280,
-          "average_order_ value": 117857
+          "avg_order_value": 117857
         }
       ]
     },
@@ -69,13 +69,13 @@
           "Channel": "Direct",
           "total_net_sales": 40000000,
           "total_orders": 300,
-          "average_order_value": 133333
+          "avg_order_value": 133333
         },
         {
           "Channel": "Zomato",
           "total_net_sales": 25000000,
           "total_orders": 230,
-          "average_order_value": 108696
+          "avg_order_value": 108696
         }
       ]
     },
