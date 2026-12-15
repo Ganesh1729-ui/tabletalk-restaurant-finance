@@ -62,6 +62,17 @@ export const querySchema = z.object({
     .max(2)
     .default([]),
   derived: z.array(calculation).max(8).default([]),
+  transforms: z
+    .array(
+      z.object({
+        as: name,
+        label: name,
+        field: name,
+        op: z.enum(["month", "year", "weekday", "trim", "lowercase"]),
+      }),
+    )
+    .max(6)
+    .default([]),
   filters: z.array(filterSchema).max(16).default([]),
   groupBy: z.array(name).max(4).default([]),
   select: z.array(name).max(12).default([]),
@@ -70,7 +81,15 @@ export const querySchema = z.object({
       z.object({
         as: name,
         label: name,
-        op: z.enum(["sum", "avg", "min", "max", "count", "distinct_count"]),
+        op: z.enum([
+          "sum",
+          "avg",
+          "median",
+          "min",
+          "max",
+          "count",
+          "distinct_count",
+        ]),
         field: name.optional(),
         missingAsZero: z.boolean().default(false),
       }),

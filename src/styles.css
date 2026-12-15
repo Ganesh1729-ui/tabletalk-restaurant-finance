@@ -3290,3 +3290,68 @@ nav > button svg {
     display: none !important;
   }
 }
+
+.active-workbook {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: #4b6254;
+}
+.active-workbook svg {
+  flex-shrink: 0;
+}
+.partial-data {
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid #e5c580;
+  background: #fff8e7;
+  border-radius: 6px;
+  color: #70511d;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.partial-data p {
+  margin: 6px 0 0;
+}
+.app-footer {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-footer a {
+  color: #335c44;
+  text-underline-offset: 3px;
+}
+.workbook-panel a {
+  line-height: 1.5;
+}
+.workbook-panel small {
+  font-size: 11px;
+}
+@media (max-width: 650px) {
+  .active-workbook {
+    max-width: 140px;
+    font-size: 9px;
+  }
+  .period-tool {
+    display: none !important;
+  }
+  .composer-left {
+    gap: 5px;
+  }
+  .answer-actions {
+    gap: 1px !important;
+  }
+  .app-footer > span:last-child {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

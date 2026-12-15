@@ -21,7 +21,9 @@
     "demo:record": "node scripts/record-demo.mjs",
     "format": "prettier --write src server scripts tests vite.config.ts",
     "test:uploads": "node scripts/upload-check.mjs",
-    "test:upload-browser": "node scripts/upload-browser.mjs"
+    "test:upload-browser": "node scripts/upload-browser.mjs",
+    "test:advanced": "node scripts/advanced-check.mjs",
+    "test:advanced-browser": "node scripts/advanced-browser.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.7.0",

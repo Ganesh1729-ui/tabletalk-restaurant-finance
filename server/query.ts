@@ -1,25 +1,11 @@
 import Decimal from "decimal.js";
+import { numeric } from "./numbers.ts";
 import { date } from "./data.ts";
 import { describeTables } from "./workbook.ts";
 import type { Answer, Cell, Column, ColumnType, Data, Ref } from "./types.ts";
 import type { AnalysisPlan, Filter, Query } from "./query-schema.ts";
 type Value = Cell | Decimal;
 type Row = { v: Record<string, Value>; refs: Ref[] };
-const numeric = (v: Value | undefined): Decimal | null => {
-  if (v === null || v === undefined || v === "" || typeof v === "boolean")
-    return null;
-  if (Decimal.isDecimal(v)) return v.isFinite() ? v : null;
-  const s = String(v)
-    .trim()
-    .replace(/[₹,\s]/g, "")
-    .replace(/^\((.*)\)$/, "-$1");
-  try {
-    const n = new Decimal(s);
-    return n.isFinite() ? n : null;
-  } catch {
-    return null;
-  }
-};
 const blank = (v: Value | undefined) =>
   v === null || v === undefined || v === "";
 const str = (v: Value | undefined) =>
@@ -59,6 +45,12 @@ function matches(r: Row, f: Filter, types: Record<string, ColumnType>) {
       : f.op === "ne"
         ? !blank(v) || !blank(f.value as Cell)
         : false;
+  if (
+    ["money", "number", "percent", "fraction"].includes(types[f.field]) &&
+    numeric(f.value) !== null &&
+    numeric(v) === null
+  )
+    return false;
   const c = compare(v, f.value as Cell, types[f.field]);
   return {
     eq: c === 0,
@@ -110,13 +102,18 @@ function compute(
 const display = (
   v: Value | undefined,
   type: Column["type"],
+  fraction = false,
 ): string | number => {
   if (blank(v)) return "—";
   const n = numeric(v);
   if (n && type === "money")
     return n.mul(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
   if (n && (type === "number" || type === "percent"))
-    return n.toDecimalPlaces(6).toNumber();
+    return n
+      .mul(fraction ? 100 : 1)
+      .toDecimalPlaces(6)
+      .toNumber();
+  if (type === "money" || type === "number" || type === "percent") return "—";
   return String(v);
 };
 export function executeQuery(q: Query, d: Data) {
@@ -178,12 +175,56 @@ export function executeQuery(q: Query, d: Data) {
     labels[c.as] = c.label;
     for (const r of rows) r.v[c.as] = compute(c, r.v, d.asOf);
   }
+  for (const t of q.transforms) {
+    requireField(t.field);
+    if (t.as in types)
+      throw new Error("Transformed columns must have unique names.");
+    types[t.as] = t.op === "year" ? "number" : "text";
+    labels[t.as] = t.label;
+    for (const r of rows) {
+      const v = r.v[t.field];
+      if (blank(v)) {
+        r.v[t.as] = null;
+        continue;
+      }
+      try {
+        if (t.op === "trim" || t.op === "lowercase") {
+          r.v[t.as] = t.op === "trim" ? String(v).trim() : str(v);
+        } else {
+          const iso = date(v as Cell);
+          r.v[t.as] =
+            t.op === "month"
+              ? iso.slice(0, 7)
+              : t.op === "year"
+                ? Number(iso.slice(0, 4))
+                : new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {
+                    weekday: "long",
+                    timeZone: "UTC",
+                  });
+        }
+      } catch {
+        r.v[t.as] = null;
+      }
+    }
+  }
   for (const f of [...q.filters, ...(q.comparison?.filters || [])])
     requireField(f.field);
   for (const f of [...q.groupBy, ...q.select]) requireField(f);
   const filter = (fs: Filter[]) =>
     rows.filter((r) => fs.every((f) => matches(r, f, types)));
   const current = filter(q.filters);
+  const uncertain = rows.filter((r) =>
+    q.filters.some(
+      (f) =>
+        ["money", "number", "percent", "fraction"].includes(types[f.field]) &&
+        ["gt", "gte", "lt", "lte"].includes(f.op) &&
+        numeric(f.value) !== null &&
+        numeric(r.v[f.field]) === null &&
+        q.filters
+          .filter((other) => other !== f)
+          .every((other) => matches(r, other, types)),
+    ),
+  );
   const compareFields = q.comparison?.filters.map((f) => f.field) || [];
   const previous = q.comparison
     ? filter([
@@ -191,11 +232,16 @@ export function executeQuery(q: Query, d: Data) {
         ...q.comparison.filters,
       ])
     : [];
-  const refs = [...current, ...previous].flatMap((r) => r.refs);
+  const refs = [...current, ...previous, ...uncertain].flatMap((r) => r.refs);
   const columns: Column[] = q.groupBy.map((f) => ({
     key: f,
     label: labels[f] || f,
-    type: types[f] === "money" ? "money" : "text",
+    type:
+      types[f] === "money"
+        ? "money"
+        : ["fraction", "percent"].includes(types[f])
+          ? "percent"
+          : "text",
   }));
   const aggTypes: Record<string, ColumnType> = {};
   for (const a of q.aggregates) {
@@ -214,13 +260,19 @@ export function executeQuery(q: Query, d: Data) {
       type:
         aggTypes[a.as] === "money"
           ? "money"
-          : aggTypes[a.as] === "percent"
+          : ["percent", "fraction"].includes(aggTypes[a.as])
             ? "percent"
-            : "number",
+            : aggTypes[a.as] === "date" || aggTypes[a.as] === "text"
+              ? "text"
+              : "number",
     });
   }
   if (q.comparison && !q.aggregates.length)
     throw new Error("Comparisons require an aggregate.");
+  if (q.aggregates.length && q.select.some((f) => !q.groupBy.includes(f)))
+    throw new Error(
+      "Detail fields cannot be selected alongside aggregates unless they are grouped. Use min/max for earliest/latest dates.",
+    );
   const group = (rs: Row[]) => {
     const groups = new Map<string, { keys: Value[]; rows: Row[] }>();
     for (const r of rs) {
@@ -239,14 +291,34 @@ export function executeQuery(q: Query, d: Data) {
     if (a.op === "distinct_count")
       return new Set(rs.map((r) => r.v[a.field!]).filter((v) => !blank(v)))
         .size;
+    if (types[a.field!] === "date") {
+      if (a.op !== "min" && a.op !== "max")
+        throw new Error(
+          "Dates support earliest (min), latest (max), count or distinct count.",
+        );
+      const vs = rs
+        .map((r) => r.v[a.field!])
+        .filter((v) => !blank(v))
+        .sort((x, y) => compare(x, y, "date"));
+      return (a.op === "min" ? vs[0] : vs.at(-1)) ?? null;
+    }
     const nums = rs.map((r) => numeric(r.v[a.field!]));
     const missing = nums.filter((n) => n === null).length;
     if (missing) {
       const note = `${a.label}: ${missing} blank or non-numeric cell(s) ${a.missingAsZero ? "treated as zero" : "excluded; total is based on available values"}.`;
       if (!notes.includes(note)) notes.push(note);
     }
-    const ns = nums.filter((n): n is Decimal => n !== null);
-    if (!ns.length) return rs.length ? null : new Decimal(0);
+    const ns = a.missingAsZero
+      ? nums.map((n) => n ?? new Decimal(0))
+      : nums.filter((n): n is Decimal => n !== null);
+    if (!ns.length) return rs.length || a.op !== "sum" ? null : new Decimal(0);
+    if (a.op === "median") {
+      const sorted = ns.slice().sort((x, y) => x.comparedTo(y)),
+        mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2
+        ? sorted[mid]
+        : sorted[mid - 1].add(sorted[mid]).div(2);
+    }
     const total = ns.reduce((s, n) => s.add(n), new Decimal(0));
     return a.op === "sum"
       ? total
@@ -312,14 +384,21 @@ export function executeQuery(q: Query, d: Data) {
           label: labels[f] || f,
           type: (types[f] === "money"
             ? "money"
-            : types[f] === "number"
-              ? "number"
-              : "text") as Column["type"],
+            : ["percent", "fraction"].includes(types[f])
+              ? "percent"
+              : types[f] === "number"
+                ? "number"
+                : "text") as Column["type"],
         })),
     );
     result = current.map((r) => ({ ...r.v }));
   }
-  const available = { ...types, ...aggTypes };
+  const available: Record<string, ColumnType> = q.aggregates.length
+    ? {
+        ...Object.fromEntries(q.groupBy.map((f) => [f, types[f]])),
+        ...aggTypes,
+      }
+    : { ...types };
   for (const c of q.calculations) {
     if (
       !(c.left in available) ||
@@ -362,6 +441,10 @@ export function executeQuery(q: Query, d: Data) {
   notes.unshift(
     `${current.length} matching rows in ${q.sheet}${previous.length ? `; ${previous.length} comparison rows` : ""}. ${q.filters.length ? "Filters: " + q.filters.map((f) => `${f.field} ${f.op} ${Array.isArray(f.value) ? f.value.join(", ") : (f.value ?? "")}`).join("; ") + "." : "No row filters."}`,
   );
+  if (uncertain.length)
+    notes.unshift(
+      `${uncertain.length} additional row(s) could not be evaluated because a numeric filter value is missing or invalid. Totals cover known matching rows; a complete cash scenario is unavailable. These uncertain rows are included in the evidence.`,
+    );
   if (totalGroups > q.limit)
     notes.push(
       `Showing ${q.limit} of ${totalGroups} results. Source totals use all matching rows.`,
@@ -374,24 +457,47 @@ export function executeQuery(q: Query, d: Data) {
     .filter((a) => a.op === "sum" || a.op === "count")
     .slice(0, 4)
     .map((a) => ({
-      label: a.label + " · all matching rows",
+      label:
+        a.label +
+        (uncertain.length ||
+        (!a.missingAsZero &&
+          current.some((r) => a.field && numeric(r.v[a.field]) === null))
+          ? " · available values"
+          : " · all matching rows"),
       value: display(
         aggregate(current, a),
-        aggTypes[a.as] === "money" ? "money" : "number",
+        aggTypes[a.as] === "money"
+          ? "money"
+          : ["percent", "fraction"].includes(aggTypes[a.as])
+            ? "percent"
+            : "number",
+        aggTypes[a.as] === "fraction",
       ),
       type:
-        aggTypes[a.as] === "money" ? ("money" as const) : ("number" as const),
+        aggTypes[a.as] === "money"
+          ? ("money" as const)
+          : ["percent", "fraction"].includes(aggTypes[a.as])
+            ? ("percent" as const)
+            : ("number" as const),
     }))
     .filter(
-      (m): m is { label: string; value: number; type: "money" | "number" } =>
-        typeof m.value === "number",
+      (
+        m,
+      ): m is {
+        label: string;
+        value: number;
+        type: "money" | "number" | "percent";
+      } => typeof m.value === "number",
     );
   return {
     title: q.title,
     columns,
     rows: result.map((r) =>
       Object.fromEntries(
-        columns.map((c) => [c.key, display(r[c.key], c.type)]),
+        columns.map((c) => [
+          c.key,
+          display(r[c.key], c.type, available[c.key] === "fraction"),
+        ]),
       ),
     ),
     notes,
@@ -399,9 +505,19 @@ export function executeQuery(q: Query, d: Data) {
     metrics,
     bindings: q.aggregates.length
       ? Object.fromEntries(
-          q.aggregates.map((agg) => [agg.as, aggregate(current, agg)]),
+          q.aggregates.map((agg) => [
+            agg.as,
+            uncertain.length ||
+            (!["count", "distinct_count"].includes(agg.op) &&
+              !agg.missingAsZero &&
+              current.some((r) => numeric(r.v[agg.field!]) === null))
+              ? null
+              : aggregate(current, agg),
+          ]),
         )
-      : result[0] || {},
+      : q.limit === 1 && !uncertain.length
+        ? result[0] || {}
+        : {},
   };
 }
 export function combineResults(

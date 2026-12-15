@@ -1,6 +1,6 @@
 export type Cell = string | number | boolean | null;
 export type ColumnType =
-  "text" | "number" | "money" | "date" | "percent" | "boolean";
+  "text" | "number" | "money" | "date" | "percent" | "fraction" | "boolean";
 export type RawRow = { row: number; values: Record<string, Cell> };
 export type Ref = { sheet: string; row: number };
 export type Outlet = {

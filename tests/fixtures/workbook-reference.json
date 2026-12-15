@@ -619,6 +619,261 @@
     "pettyWhitefieldNovember": {
       "total": 338000,
       "noBill": 164000
+    },
+    "outletChannelSales": {
+      "2026-09": {
+        "Electronic City": {
+          "Catering": 0,
+          "Dine-in": 10475600,
+          "Swiggy": 29614500,
+          "Takeaway": 19967100,
+          "Zomato": 25645000
+        },
+        "HSR Layout": {
+          "Catering": 0,
+          "Dine-in": 81564600,
+          "Swiggy": 36376700,
+          "Takeaway": 24273000,
+          "Zomato": 31237300
+        },
+        "Indiranagar": {
+          "Catering": 0,
+          "Dine-in": 100199700,
+          "Swiggy": 44535900,
+          "Takeaway": 30820200,
+          "Zomato": 39231800
+        },
+        "JP Nagar": {
+          "Catering": 0,
+          "Dine-in": 72654200,
+          "Swiggy": 31867600,
+          "Takeaway": 21384400,
+          "Zomato": 28094500
+        },
+        "Jayanagar": {
+          "Catering": 6960000,
+          "Dine-in": 84915200,
+          "Swiggy": 38025600,
+          "Takeaway": 24870300,
+          "Zomato": 32857700
+        },
+        "Koramangala": {
+          "Catering": 44011600,
+          "Dine-in": 106894100,
+          "Swiggy": 47025900,
+          "Takeaway": 30747300,
+          "Zomato": 40377200
+        },
+        "Malleshwaram": {
+          "Catering": 0,
+          "Dine-in": 73750100,
+          "Swiggy": 33320300,
+          "Takeaway": 22513500,
+          "Zomato": 29265900
+        },
+        "Whitefield": {
+          "Catering": 23734000,
+          "Dine-in": 90390000,
+          "Swiggy": 38277400,
+          "Takeaway": 26265600,
+          "Zomato": 35721100
+        }
+      },
+      "2026-10": {
+        "Electronic City": {
+          "Catering": 0,
+          "Dine-in": 10947100,
+          "Swiggy": 32941800,
+          "Takeaway": 21413900,
+          "Zomato": 28314000
+        },
+        "HSR Layout": {
+          "Catering": 0,
+          "Dine-in": 88622500,
+          "Swiggy": 39901200,
+          "Takeaway": 25721600,
+          "Zomato": 34833800
+        },
+        "Indiranagar": {
+          "Catering": 35708000,
+          "Dine-in": 112257700,
+          "Swiggy": 49961100,
+          "Takeaway": 32721600,
+          "Zomato": 42690700
+        },
+        "JP Nagar": {
+          "Catering": 0,
+          "Dine-in": 80062500,
+          "Swiggy": 35004000,
+          "Takeaway": 22513000,
+          "Zomato": 30132800
+        },
+        "Jayanagar": {
+          "Catering": 11115000,
+          "Dine-in": 94318000,
+          "Swiggy": 41859700,
+          "Takeaway": 27172000,
+          "Zomato": 36673500
+        },
+        "Koramangala": {
+          "Catering": 45623200,
+          "Dine-in": 115931900,
+          "Swiggy": 49787100,
+          "Takeaway": 33892600,
+          "Zomato": 45850300
+        },
+        "Malleshwaram": {
+          "Catering": 0,
+          "Dine-in": 84554900,
+          "Swiggy": 38019900,
+          "Takeaway": 23974800,
+          "Zomato": 32031600
+        },
+        "Whitefield": {
+          "Catering": 24196000,
+          "Dine-in": 99270500,
+          "Swiggy": 43274900,
+          "Takeaway": 28384300,
+          "Zomato": 37834400
+        }
+      },
+      "2026-11": {
+        "Electronic City": {
+          "Catering": 0,
+          "Dine-in": 10047400,
+          "Swiggy": 30807000,
+          "Takeaway": 19242500,
+          "Zomato": 27310500
+        },
+        "HSR Layout": {
+          "Catering": 0,
+          "Dine-in": 76795800,
+          "Swiggy": 37630400,
+          "Takeaway": 23087700,
+          "Zomato": 31619200
+        },
+        "Indiranagar": {
+          "Catering": 22230000,
+          "Dine-in": 96143400,
+          "Swiggy": 46400200,
+          "Takeaway": 28864800,
+          "Zomato": 41256500
+        },
+        "JP Nagar": {
+          "Catering": 0,
+          "Dine-in": 69123500,
+          "Swiggy": 33086600,
+          "Takeaway": 20092600,
+          "Zomato": 28726200
+        },
+        "Jayanagar": {
+          "Catering": 24505000,
+          "Dine-in": 84855200,
+          "Swiggy": 38617000,
+          "Takeaway": 23865300,
+          "Zomato": 33610900
+        },
+        "Koramangala": {
+          "Catering": 13464000,
+          "Dine-in": 105853800,
+          "Swiggy": 48985800,
+          "Takeaway": 29999000,
+          "Zomato": 41829300
+        },
+        "Malleshwaram": {
+          "Catering": 0,
+          "Dine-in": 72965900,
+          "Swiggy": 34936200,
+          "Takeaway": 21440600,
+          "Zomato": 30230600
+        },
+        "Whitefield": {
+          "Catering": 25036000,
+          "Dine-in": 84021900,
+          "Swiggy": 41129800,
+          "Takeaway": 25034200,
+          "Zomato": 35990300
+        }
+      }
+    },
+    "oldestUnpaid": [
+      {
+        "id": "530",
+        "due": "2026-09-02",
+        "balance": 431920
+      },
+      {
+        "id": "536",
+        "due": "2026-09-02",
+        "balance": 3105180
+      },
+      {
+        "id": "GV0018",
+        "due": "2026-09-07",
+        "balance": 5702000
+      },
+      {
+        "id": "INV-2366",
+        "due": "2026-09-11",
+        "balance": 5807960
+      },
+      {
+        "id": "SL0017",
+        "due": "2026-09-13",
+        "balance": 3506960
+      }
+    ],
+    "unpaidDateRanges": {
+      "Bakery": {
+        "first": "2026-10-06",
+        "last": "2026-12-19",
+        "count": 9
+      },
+      "Beverages": {
+        "first": "2026-09-02",
+        "last": "2026-12-26",
+        "count": 6
+      },
+      "Cleaning & Housekeeping": {
+        "first": "2026-09-02",
+        "last": "2027-01-14",
+        "count": 9
+      },
+      "Dairy": {
+        "first": "2026-10-21",
+        "last": "2026-12-25",
+        "count": 9
+      },
+      "Equipment & Maintenance": {
+        "first": "2026-09-13",
+        "last": "2026-12-20",
+        "count": 7
+      },
+      "Groceries & Staples": {
+        "first": "2026-11-22",
+        "last": "2026-12-14",
+        "count": 7
+      },
+      "LPG / Fuel": {
+        "first": "2026-09-11",
+        "last": "2026-11-24",
+        "count": 7
+      },
+      "Meat & Poultry": {
+        "first": "2026-09-07",
+        "last": "2026-12-29",
+        "count": 5
+      },
+      "Packaging": {
+        "first": "2026-09-21",
+        "last": "2027-01-11",
+        "count": 6
+      },
+      "Vegetables & Fruits": {
+        "first": "2026-11-15",
+        "last": "2026-12-04",
+        "count": 3
+      }
     }
   }
 }

@@ -613,7 +613,7 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
       "Which vendors are overdue?",
     ];
   } else if (p.intent === "quality") {
-    a.title = "A little messy. Fully traceable.";
+    a.title = "Workbook data quality";
     a.period = "Source integrity · 30 November 2026";
     const passed = d.checks.filter((c) => c.passed).length;
     a.summary = `${passed} of ${d.checks.length} reconciliation checks pass. The source contains ${d.issues.length} types of data issues; they are disclosed and handled explicitly.`;
@@ -665,5 +665,40 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
   return finish(a);
 }
 export function answerText(a: Answer) {
-  return `${a.title}\n${a.period}\n\n${a.summary}\n\n${a.metrics.map((m) => `${m.label}: ${m.type === "money" ? money(m.value) : m.type === "percent" ? `${m.value.toFixed(1)}%` : m.value}`).join("\n")}\n\n${a.rows.length ? a.columns.map((c) => c.label).join(" | ") + "\n" + a.rows.map((r) => a.columns.map((c) => (c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? `${Number(r[c.key]).toFixed(1)}%` : r[c.key])).join(" | ")).join("\n") + "\n\n" : ""}${a.notes.join("\n\n")}\n\nSources: ${a.sources.map((s) => `${s.sheet} rows ${s.ranges}`).join("; ")}`;
+  const value = (v: string | number, type?: string) =>
+    v === "—"
+      ? "unavailable"
+      : type === "money"
+        ? money(Number(v))
+        : type === "percent"
+          ? Number(v).toFixed(2) + "%"
+          : String(v);
+  const sections = [
+    { title: a.title, columns: a.columns, rows: a.rows },
+    ...(a.sections || []),
+  ];
+  return (
+    `${a.title}\n${a.period}\n${a.sourceFilename || ""}\n\n${a.summary}\n\n` +
+    a.metrics.map((m) => `${m.label}: ${value(m.value, m.type)}`).join("\n") +
+    "\n\n" +
+    sections
+      .filter((s) => s.rows.length)
+      .map(
+        (s) =>
+          s.title +
+          "\n" +
+          s.columns.map((c) => c.label).join(" | ") +
+          "\n" +
+          s.rows
+            .map((r) =>
+              s.columns.map((c) => value(r[c.key], c.type)).join(" | "),
+            )
+            .join("\n"),
+      )
+      .join("\n\n") +
+    "\n\n" +
+    a.notes.join("\n\n") +
+    "\n\nSources: " +
+    a.sources.map((s) => `${s.sheet} rows ${s.ranges}`).join("; ")
+  );
 }

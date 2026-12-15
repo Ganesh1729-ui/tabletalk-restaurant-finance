@@ -39,6 +39,7 @@ import {
   Zap,
 } from "lucide-react";
 import { setWorkspace, loadWorkspace } from "./workspace";
+import { workbookQuestions } from "./suggestions";
 import { api, download } from "./api";
 import type { Answer, RawRow } from "../server/types";
 import { remember, localConversations, localHistory, forget } from "./history";
@@ -207,7 +208,7 @@ function App() {
     }
   }, [toast]);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    bottom.current?.scrollIntoView({ behavior: "auto", block: "end" });
   }, [answers, loading]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
@@ -496,6 +497,10 @@ function App() {
                 </div>
               )}
             </div>
+            <span className="active-workbook" title={meta?.filename}>
+              <FileSpreadsheet size={12} />
+              {meta?.generic ? meta.filename : "Original restaurant workbook"}
+            </span>
             <span className="period-tool">
               {meta?.generic ? meta.asOf : "Sep – Nov 2026"}
             </span>
@@ -534,8 +539,8 @@ function App() {
       </div>
       <div className="composer-caption">
         <span>
-          <ShieldCheck size={12} /> Question interpretation uses AI;
-          calculations use Excel rows.
+          <ShieldCheck size={12} /> Amounts in INR · Source rows are attached to
+          each answer.
         </span>
         <span className="enter-hint">
           Enter <span>↵</span> to ask
@@ -561,10 +566,11 @@ function App() {
           onClick={() => setModal("settings")}
         >
           <span className="workspace-logo">
-            N<span>↗</span>
+            {meta?.generic ? "U" : "N"}
+            <span>↗</span>
           </span>
           <span>
-            <b>Namma Oota Kitchens</b>
+            <b>{meta?.company || "Namma Oota Kitchens"}</b>
             <small>Finance workspace</small>
           </span>
           <ChevronDown size={14} />
@@ -812,6 +818,9 @@ function App() {
                       <Plus size={16} />
                       Upload Excel
                     </button>
+                    <a href="/samples/restaurant-year-end-sample.xlsx" download>
+                      Download year-end sample
+                    </a>
                     <a href="/samples/restaurant-finance-sample.xlsx" download>
                       Download sample Excel
                     </a>
@@ -853,28 +862,18 @@ function App() {
                   </div>
                   <div className="question-grid">
                     {(meta?.generic
-                      ? [
-                          {
-                            category: "All questions",
-                            tag: "SALES",
-                            icon: TrendingUp,
-                            tone: "blue",
-                            title: "Compare sales between months",
-                            description: "Group and rank the recorded sales.",
-                            prompt:
-                              "Compare net sales by outlet in November versus October, excluding catering. Rank by November sales and show percentage growth.",
-                          },
-                          {
-                            category: "All questions",
-                            tag: "INVOICES",
-                            icon: Banknote,
-                            tone: "sage",
-                            title: "Find overdue invoices",
-                            description: "Calculate balances and days overdue.",
-                            prompt:
-                              "Which invoices have an unpaid balance above 50000 rupees and are more than 30 days overdue? Group by category.",
-                          },
-                        ]
+                      ? workbookQuestions(meta).map((q) => ({
+                          ...q,
+                          category: "All questions",
+                          tag: "",
+                          icon:
+                            q.kind === "sales"
+                              ? TrendingUp
+                              : q.kind === "invoices"
+                                ? Banknote
+                                : FileSpreadsheet,
+                          tone: q.kind === "sales" ? "blue" : "sage",
+                        }))
                       : filtered
                     ).map((q) => (
                       <button
@@ -1023,7 +1022,7 @@ function App() {
               ) : (
                 <div className="empty-state">
                   <Bookmark size={30} />
-                  <h3>A little space for the important things.</h3>
+                  <h3>No saved answers yet.</h3>
                   <p>
                     Save any answer using the bookmark icon.
                     <br />
@@ -1040,6 +1039,9 @@ function App() {
         </main>
         <footer className="app-footer">
           <span>Student project · Excel source rows included</span>
+          <a href="/documentation.md" download="TableTalk-Documentation.md">
+            Documentation
+          </a>
           <span>
             {meta?.generic ? meta.filename : "Namma Oota Kitchens"}{" "}
             <span>·</span> TableTalk
@@ -1097,10 +1099,8 @@ function App() {
                 <div className="modal-icon">
                   <Send size={25} />
                 </div>
-                <div className="page-eyebrow">
-                  THE CONVERSATION GOES WITH YOU
-                </div>
-                <h2>Your numbers. Your channel.</h2>
+                <div className="page-eyebrow">CONNECTIONS</div>
+                <h2>Telegram and voice</h2>
                 <p>
                   Ask in the web app, or connect Telegram to get the same
                   source-backed answers where you already talk.
@@ -1138,8 +1138,8 @@ function App() {
                       Create a bot with Telegram’s @BotFather, add{" "}
                       <code>TELEGRAM_BOT_TOKEN</code> and your allowed chat IDs
                       to <code>.env</code>, then run{" "}
-                      <code>npm run telegram</code>. See the README for the
-                      exact steps.
+                      <code>npm run telegram</code>. Download Documentation
+                      below for the exact steps.
                     </p>
                   </div>
                 )}
@@ -1165,7 +1165,12 @@ function App() {
                   <Settings2 size={24} />
                 </div>
                 <h2>Your workspace</h2>
-                <p>Namma Oota Kitchens · Bengaluru · INR</p>
+                <p>
+                  {meta?.generic
+                    ? meta.filename
+                    : "Namma Oota Kitchens · Bengaluru"}{" "}
+                  · INR
+                </p>
                 <div className="settings-row">
                   <span>Source period</span>
                   <b>1 Sep – 30 Nov 2026</b>
@@ -1230,7 +1235,7 @@ function App() {
                 <div className="modal-icon">
                   <Sparkles size={24} />
                 </div>
-                <h2>Clarity, one question at a time.</h2>
+                <h2>Using TableTalk</h2>
                 <p>
                   TableTalk reads the supplied Excel workbook and calculates an
                   answer when you ask. Every result has exact source rows,
@@ -1273,7 +1278,7 @@ function App() {
                     newChat();
                   }}
                 >
-                  Let’s talk numbers
+                  Start a question
                   <ArrowRight size={15} />
                 </button>
               </>
@@ -1360,11 +1365,38 @@ function AnswerCard({
     [method, setMethod] = useState(a.kind === "analysis");
   const [cashBuffer, setCashBuffer] = useState("18000000");
   const visible = expanded ? a.rows : a.rows.slice(0, 8);
+  const partial = a.notes.find((n) =>
+    /could not be evaluated|excluded; total is based on available/.test(n),
+  );
   const copy = async () => {
     try {
+      const sections = [
+        { title: a.title, columns: a.columns, rows: a.rows },
+        ...(a.sections || []),
+      ];
       await navigator.clipboard.writeText(
-        `${a.title}\n${a.period}\n\n${a.summary}\n\n${a.rows.map((r) => a.columns.map((c) => `${c.label}: ${c.type === "money" ? amount(Number(r[c.key])) : r[c.key]}`).join(" · ")).join("\n")}\n\n${a.notes.join("\n\n")}`,
+        `${a.question}\n${a.period}\n${a.sourceFilename || ""}\n\n${a.summary}\n\n` +
+          sections
+            .map(
+              (s) =>
+                s.title +
+                "\n" +
+                s.rows
+                  .map((r) =>
+                    s.columns
+                      .map(
+                        (c) =>
+                          `${c.label}: ${r[c.key] === "—" ? "unavailable" : c.type === "money" ? amount(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(2) + "%" : r[c.key]}`,
+                      )
+                      .join(" · "),
+                  )
+                  .join("\n"),
+            )
+            .join("\n\n") +
+          "\n\n" +
+          a.notes.join("\n\n"),
       );
+
       onToast("Answer copied");
     } catch {
       onToast("Your browser could not copy the answer");
@@ -1379,7 +1411,11 @@ function AnswerCard({
             TableTalk
             <span className="answer-verified">
               <ShieldCheck size={11} />
-              Source-backed
+              {a.plan.unsupported
+                ? "Needs clarification"
+                : partial
+                  ? "Partial data"
+                  : "Source rows available"}
             </span>
           </span>
         </div>
@@ -1402,6 +1438,21 @@ function AnswerCard({
           </button>
           <button
             className="icon-btn"
+            aria-label="Download result CSV"
+            title="Download result CSV"
+            onClick={() =>
+              void download(
+                `/api/answers/${a.id}/result.csv`,
+                "TableTalk-result.csv",
+              )
+                .then(() => onToast("Result CSV downloaded"))
+                .catch((e) => onToast(e.message))
+            }
+          >
+            <Table2 size={16} />
+          </button>
+          <button
+            className="icon-btn"
             aria-label="Download PDF"
             title="Download PDF"
             onClick={onExport}
@@ -1413,6 +1464,12 @@ function AnswerCard({
       <div className="answer-period">{a.period}</div>
       <h2>{a.title}</h2>
       <p className="answer-summary">{a.summary}</p>
+      {partial && (
+        <div className="partial-data" role="note">
+          <b>Some values are unavailable</b>
+          <p>{partial}</p>
+        </div>
+      )}
       {a.metrics.length > 0 && (
         <div className="metrics">
           {a.metrics.map((m) => (
@@ -1426,7 +1483,7 @@ function AnswerCard({
                 {m.type === "money"
                   ? amount(m.value)
                   : m.type === "percent"
-                    ? `${m.value > 0 ? "+" : ""}${m.value.toFixed(1)}%`
+                    ? `${m.value > 0 ? "+" : ""}${m.value.toFixed(2)}%`
                     : m.value.toLocaleString("en-IN")}
               </b>
               {m.detail && <small>{m.detail}</small>}
@@ -1505,7 +1562,7 @@ function AnswerCard({
                           : c.type === "money"
                             ? amount(Number(r[c.key]))
                             : c.type === "percent"
-                              ? `${Number(r[c.key]) > 0 ? "+" : ""}${Number(r[c.key]).toFixed(1)}%`
+                              ? `${Number(r[c.key]) > 0 ? "+" : ""}${Number(r[c.key]).toFixed(2)}%`
                               : r[c.key]}
                       </td>
                     ))}
@@ -1996,9 +2053,9 @@ function Evidence({
           <div>
             <span className="page-eyebrow">
               <ShieldCheck size={13} />
-              FOLLOW EVERY NUMBER
+              EXCEL EVIDENCE
             </span>
-            <h2>The rows behind your answer.</h2>
+            <h2>Source rows</h2>
             <p>
               {answer.refs.length} exact source rows · original Excel row
               numbers

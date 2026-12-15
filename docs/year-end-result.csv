@@ -1,0 +1,35 @@
+"Question","Use Invoice total minus Amount paid to calculate outstanding for each invoice. Which vendors are overdue, and how much bank cash remains after paying all overdue balances?"
+"Workbook","restaurant-year-end-sample.xlsx"
+"Workbook SHA-256","955c5cfe04da92d145d5c235acdb804fc751c171d47e093caea4327f839195eb"
+"Period","Data through 2027-01-31"
+"Summary","Bank cash after paying overdue: ₹17,899.35
+Vendor: Harbour Greens · Overdue balances: ₹4,000.55
+Vendor: Daily Milk · Overdue balances: ₹2,000.10
+Vendor: Clean Care · Overdue balances: ₹1,100.00
+2 result sections below."
+
+"Metrics"
+"Metric","Value","Unit"
+"Bank cash after paying overdue","17899.35","INR"
+"Overdue balances · all matching rows","7100.65","INR"
+
+"Overdue vendors and bank cash after payment"
+"Vendor","Overdue balances (INR)"
+"Harbour Greens","4000.55"
+"Daily Milk","2000.10"
+"Clean Care","1100.00"
+
+"Latest recorded bank cash"
+"Txn date","Balance (INR)"
+"2027-01-31","25000.00"
+
+"Source","Invoices","Excel rows","2–3, 7"
+"Source","Bank","Excel rows","2–5"
+
+"Method and data notes"
+"3 matching rows in Invoices. Filters: calculated_balance gt 0; Due date lt 2027-01-31."
+"Outstanding is calculated as Invoice total minus Amount paid, including the invoice with an unavailable recorded balance."
+"Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+"Bank cash after paying overdue: section 2 (Balance) subtract section 1 (overdue_total). Aggregates use all matching rows; detail queries use their first sorted row. This is a snapshot scenario and assumes no other movements."
+"Latest recorded bank cash","4 matching rows in Bank. No row filters."
+"Latest recorded bank cash","Showing 1 of 4 results. Source totals use all matching rows."

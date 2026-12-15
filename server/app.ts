@@ -11,6 +11,7 @@ import { loadData } from "./data.ts";
 import { planQuestion } from "./planner.ts";
 import { calculate } from "./finance.ts";
 import { answerPdf } from "./pdf.ts";
+import { resultCsv } from "./result-csv.ts";
 import { transcribe } from "./voice.ts";
 import { aiStatus, voiceReady, configuredProviders } from "./providers.ts";
 import { restoreAnswer, signAnswer } from "./receipts.ts";
@@ -60,7 +61,7 @@ app.use(async (req, res, next) => {
     })
     .parse(req.body);
   if (
-    !/^\/api\/(meta|chat|workbook|conversations(?:\/[^/?]+)?|sources\/[^?]+|answers\/[^/]+\/(pdf|csv|evidence))(?:\?.*)?$/.test(
+    !/^\/api\/(meta|chat|workbook|conversations(?:\/[^/?]+)?|sources\/[^?]+|answers\/[^/]+\/(pdf|csv|evidence|result\.csv))(?:\?.*)?$/.test(
       body.path,
     )
   )
@@ -209,6 +210,13 @@ app.get("/api/answers/:id/pdf", async (req, res) => {
     `attachment; filename="tabletalk-${a.kind}-${a.id.slice(0, 8)}.pdf"`,
   );
   res.send(await answerPdf(a));
+});
+app.get("/api/answers/:id/result.csv", (req, res) => {
+  const a = requestAnswer(req, reqData(res));
+  if (!a) return res.status(404).json({ error: "Answer not found." });
+  res.type("text/csv; charset=utf-8");
+  res.attachment(`tabletalk-result-${a.id.slice(0, 8)}.csv`);
+  res.send(resultCsv(a));
 });
 app.get("/api/answers/:id/evidence", (req, res) => {
   const data = reqData(res);

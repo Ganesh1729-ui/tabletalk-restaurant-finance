@@ -90,6 +90,13 @@ reference['afterOverduePayment'] = reference['bankClosing'] - reference['overdue
 reference['afterAllPayments'] = reference['bankClosing'] - reference['outstanding']
 reference['cateringOutstanding'] = sum(paise(r['L']) - paise(r['O']) for n, r in sheets['Catering invoices'] if n > 1 and r.get('A'))
 reference['advanced'] = {'salesWithoutCatering': {}, 'overdueLargeByCategory': {}, 'pettyWhitefieldNovember': {'total': 0, 'noBill': 0}}
+reference['advanced']['outletChannelSales'] = {}
+for month in ('2026-09', '2026-10', '2026-11'):
+    selected = [r for r in sales if day(r['A']).startswith(month)]
+    reference['advanced']['outletChannelSales'][month] = {name: {channel: sum(paise(r['K']) for r in selected if r['E'] == name and r['F'] == channel) for channel in sorted(set(r['F'] for r in selected))} for name in sorted(set(r['E'] for r in selected))}
+unpaid = [r for r in invoices if paise(r['N']) - paise(r['P']) > 0]
+reference['advanced']['oldestUnpaid'] = [{'id': r['A'], 'due': day(r['O']), 'balance': paise(r['N']) - paise(r['P'])} for r in sorted(unpaid, key=lambda r: day(r['O']))[:5]]
+reference['advanced']['unpaidDateRanges'] = {category: {'first': min(day(r['O']) for r in unpaid if r['G'] == category), 'last': max(day(r['O']) for r in unpaid if r['G'] == category), 'count': sum(r['G'] == category for r in unpaid)} for category in sorted(set(r['G'] for r in unpaid))}
 for month in ('2026-09', '2026-10', '2026-11'):
     rs = [r for r in sales if day(r['A']).startswith(month) and r['F'] != 'Catering']
     reference['advanced']['salesWithoutCatering'][month] = {name: sum(paise(r['K']) for r in rs if r['E'] == name) for name in sorted(set(r['E'] for r in rs))}

@@ -48,6 +48,7 @@ let day = "",
 export async function generateJson(
   system: string,
   question: string,
+  options: { deadline?: number } = {},
 ): Promise<{ text: string; provider: Provider; model: string } | undefined> {
   const today = new Date().toISOString().slice(0, 10);
   if (day !== today) {
@@ -57,6 +58,7 @@ export async function generateJson(
   const limit = Number(process.env.AI_DAILY_REQUEST_LIMIT) || 100;
   if (requests >= limit) return;
   for (const config of configuredProviders()) {
+    if (options.deadline && Date.now() >= options.deadline) return;
     if ((state.get(config.provider)?.retryAt || 0) > Date.now()) continue;
     if (
       config.provider === "openrouter" &&
@@ -85,7 +87,15 @@ export async function generateJson(
               "x-goog-api-key": process.env.GEMINI_API_KEY!,
               "Content-Type": "application/json",
             },
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(
+              Math.max(
+                1,
+                Math.min(
+                  15000,
+                  (options.deadline || Date.now() + 15000) - Date.now(),
+                ),
+              ),
+            ),
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: system }] },
               contents: [{ role: "user", parts: [{ text: question }] }],
@@ -110,7 +120,15 @@ export async function generateJson(
               "Content-Type": "application/json",
               ...(groq ? {} : { "X-Title": "TableTalk Restaurant Finance" }),
             },
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(
+              Math.max(
+                1,
+                Math.min(
+                  15000,
+                  (options.deadline || Date.now() + 15000) - Date.now(),
+                ),
+              ),
+            ),
             body: JSON.stringify({
               model: config.model,
               temperature: 0,

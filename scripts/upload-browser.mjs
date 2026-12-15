@@ -93,7 +93,7 @@ assert.equal(
   "East",
 );
 assert.match(await a.innerText(), /₹5,40,000.00/);
-assert.match(await a.innerText(), /80.0%/);
+assert.match(await a.innerText(), /80\.00%/);
 await page.screenshot({ path: "docs/upload-after.png", fullPage: true });
 await a.getByRole("button", { name: /View sources/ }).click();
 await page.locator(".raw-table-wrap tbody tr").first().waitFor();

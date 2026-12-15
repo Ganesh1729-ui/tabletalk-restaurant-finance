@@ -1,0 +1,728 @@
+{
+  "url": "https://tabletalk-finance.vercel.app",
+  "checkedAt": "2026-12-15T16:55:56.027Z",
+  "cases": [
+    {
+      "question": "Rank outlets by Zomato net sales growth from October to November, worst growth first.",
+      "source": "Restaurant chain dummy data Sep-Nov 2026.xlsx",
+      "summary": "Outlet: HSR Layout · Net sales: ₹3,16,192.00 · Net sales · 2026-10: ₹3,48,338.00 · Net sales change: -₹32,146.00 · Net sales change %: -9.23%\nOutlet: Koramangala · Net sales: ₹4,18,293.00 · Net sales · 2026-10: ₹4,58,503.00 · Net sales change: -₹40,210.00 · Net sales change %: -8.77%\nOutlet: Jayanagar · Net sales: ₹3,36,109.00 · Net sales · 2026-10: ₹3,66,735.00 · Net sales change: -₹30,626.00 · Net sales change %: -8.35%",
+      "columns": [
+        {
+          "key": "Outlet",
+          "label": "Outlet",
+          "type": "text"
+        },
+        {
+          "key": "net_sales",
+          "label": "Net sales",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_previous",
+          "label": "Net sales · 2026-10",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_change",
+          "label": "Net sales change",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_growth",
+          "label": "Net sales change %",
+          "type": "percent"
+        }
+      ],
+      "rows": [
+        {
+          "Outlet": "HSR Layout",
+          "net_sales": 31619200,
+          "net_sales_previous": 34833800,
+          "net_sales_change": -3214600,
+          "net_sales_growth": -9.228393
+        },
+        {
+          "Outlet": "Koramangala",
+          "net_sales": 41829300,
+          "net_sales_previous": 45850300,
+          "net_sales_change": -4021000,
+          "net_sales_growth": -8.769844
+        },
+        {
+          "Outlet": "Jayanagar",
+          "net_sales": 33610900,
+          "net_sales_previous": 36673500,
+          "net_sales_change": -3062600,
+          "net_sales_growth": -8.350989
+        },
+        {
+          "Outlet": "Malleshwaram",
+          "net_sales": 30230600,
+          "net_sales_previous": 32031600,
+          "net_sales_change": -1801000,
+          "net_sales_growth": -5.622573
+        },
+        {
+          "Outlet": "Whitefield",
+          "net_sales": 35990300,
+          "net_sales_previous": 37834400,
+          "net_sales_change": -1844100,
+          "net_sales_growth": -4.874136
+        },
+        {
+          "Outlet": "JP Nagar",
+          "net_sales": 28726200,
+          "net_sales_previous": 30132800,
+          "net_sales_change": -1406600,
+          "net_sales_growth": -4.668003
+        },
+        {
+          "Outlet": "Electronic City",
+          "net_sales": 27310500,
+          "net_sales_previous": 28314000,
+          "net_sales_change": -1003500,
+          "net_sales_growth": -3.544183
+        },
+        {
+          "Outlet": "Indiranagar",
+          "net_sales": 41256500,
+          "net_sales_previous": 42690700,
+          "net_sales_change": -1434200,
+          "net_sales_growth": -3.359514
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "240 matching rows in Daily sales; 248 comparison rows. Filters: Date gte 2026-11-01; Date lt 2026-12-01; Channel in Zomato.",
+        "Comparison: 2026-10; Date gte 2026-10-01; Date lt 2026-11-01. Growth is (current − comparison) / comparison × 100; a zero comparison has no percentage.",
+        "Selected period: 2026-11; comparison: 2026-10. Net sales excludes tax.",
+        "Workbook: Restaurant chain dummy data Sep-Nov 2026.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "List the 5 oldest unpaid purchase invoices, with invoice ID, vendor, due date, balance and days overdue.",
+      "source": "Restaurant chain dummy data Sep-Nov 2026.xlsx",
+      "summary": "Vendor invoice no: 530 · Vendor name (as on bill): Srinivasa Cleaning Supplies & Sons · Due date: 2026-09-02 · Balance due: ₹4,319.20 · Days overdue: 89\nVendor invoice no: 536 · Vendor name (as on bill): Srinivasa Beverages Co. · Due date: 2026-09-02 · Balance due: ₹31,051.80 · Days overdue: 89\nVendor invoice no: GV0018 · Vendor name (as on bill): Green Valley Poultry Farms Agencies · Due date: 2026-09-07 · Balance due: ₹57,020.00 · Days overdue: 84",
+      "columns": [
+        {
+          "key": "Vendor invoice no",
+          "label": "Vendor invoice no",
+          "type": "text"
+        },
+        {
+          "key": "Vendor name (as on bill)",
+          "label": "Vendor name (as on bill)",
+          "type": "text"
+        },
+        {
+          "key": "Due date",
+          "label": "Due date",
+          "type": "text"
+        },
+        {
+          "key": "Balance due",
+          "label": "Balance due",
+          "type": "money"
+        },
+        {
+          "key": "days_overdue",
+          "label": "Days overdue",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        {
+          "Vendor invoice no": "530",
+          "Vendor name (as on bill)": "Srinivasa Cleaning Supplies & Sons",
+          "Due date": "2026-09-02",
+          "Balance due": 431920,
+          "days_overdue": 89
+        },
+        {
+          "Vendor invoice no": "536",
+          "Vendor name (as on bill)": "Srinivasa Beverages Co.",
+          "Due date": "2026-09-02",
+          "Balance due": 3105180,
+          "days_overdue": 89
+        },
+        {
+          "Vendor invoice no": "GV0018",
+          "Vendor name (as on bill)": "Green Valley Poultry Farms Agencies",
+          "Due date": "2026-09-07",
+          "Balance due": 5702000,
+          "days_overdue": 84
+        },
+        {
+          "Vendor invoice no": "INV-2366",
+          "Vendor name (as on bill)": "Sri Lakshmi Fuel Services Pvt Ltd",
+          "Due date": "2026-09-11",
+          "Balance due": 5807960,
+          "days_overdue": 80
+        },
+        {
+          "Vendor invoice no": "SL0017",
+          "Vendor name (as on bill)": "Sri Lakshmi",
+          "Due date": "2026-09-13",
+          "Balance due": 3506960,
+          "days_overdue": 78
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "68 matching rows in Purchase invoices. Filters: Balance due gt 0.",
+        "Showing 5 of 68 results. Source totals use all matching rows.",
+        "Ageing uses 2026-11-30. Negative days mean the invoice is not yet due. Balances include part-paid invoices.",
+        "Workbook: Restaurant chain dummy data Sep-Nov 2026.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "For each vendor category, show the first and last due dates of unpaid invoices, invoice count and outstanding balance.",
+      "source": "Restaurant chain dummy data Sep-Nov 2026.xlsx",
+      "summary": "Category: Bakery · First due date: 2026-10-06 · Last due date: 2026-12-19 · Invoices: 9 · Outstanding: ₹2,05,586.00\nCategory: Beverages · First due date: 2026-09-02 · Last due date: 2026-12-26 · Invoices: 6 · Outstanding: ₹3,05,078.80\nCategory: Cleaning & Housekeeping · First due date: 2026-09-02 · Last due date: 2027-01-14 · Invoices: 9 · Outstanding: ₹1,14,074.60",
+      "columns": [
+        {
+          "key": "Category",
+          "label": "Category",
+          "type": "text"
+        },
+        {
+          "key": "earliest_due",
+          "label": "First due date",
+          "type": "text"
+        },
+        {
+          "key": "latest_due",
+          "label": "Last due date",
+          "type": "text"
+        },
+        {
+          "key": "invoice_count",
+          "label": "Invoices",
+          "type": "number"
+        },
+        {
+          "key": "outstanding",
+          "label": "Outstanding",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Category": "Bakery",
+          "earliest_due": "2026-10-06",
+          "latest_due": "2026-12-19",
+          "invoice_count": 9,
+          "outstanding": 20558600
+        },
+        {
+          "Category": "Beverages",
+          "earliest_due": "2026-09-02",
+          "latest_due": "2026-12-26",
+          "invoice_count": 6,
+          "outstanding": 30507880
+        },
+        {
+          "Category": "Cleaning & Housekeeping",
+          "earliest_due": "2026-09-02",
+          "latest_due": "2027-01-14",
+          "invoice_count": 9,
+          "outstanding": 11407460
+        },
+        {
+          "Category": "Dairy",
+          "earliest_due": "2026-10-21",
+          "latest_due": "2026-12-25",
+          "invoice_count": 9,
+          "outstanding": 64447950
+        },
+        {
+          "Category": "Equipment & Maintenance",
+          "earliest_due": "2026-09-13",
+          "latest_due": "2026-12-20",
+          "invoice_count": 7,
+          "outstanding": 34863540
+        },
+        {
+          "Category": "Groceries & Staples",
+          "earliest_due": "2026-11-22",
+          "latest_due": "2026-12-14",
+          "invoice_count": 7,
+          "outstanding": 139087200
+        },
+        {
+          "Category": "LPG / Fuel",
+          "earliest_due": "2026-09-11",
+          "latest_due": "2026-11-24",
+          "invoice_count": 7,
+          "outstanding": 26219320
+        },
+        {
+          "Category": "Meat & Poultry",
+          "earliest_due": "2026-09-07",
+          "latest_due": "2026-12-29",
+          "invoice_count": 5,
+          "outstanding": 46893000
+        },
+        {
+          "Category": "Packaging",
+          "earliest_due": "2026-09-21",
+          "latest_due": "2027-01-11",
+          "invoice_count": 6,
+          "outstanding": 31738600
+        },
+        {
+          "Category": "Vegetables & Fruits",
+          "earliest_due": "2026-11-15",
+          "latest_due": "2026-12-04",
+          "invoice_count": 3,
+          "outstanding": 15398000
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "68 matching rows in Purchase invoices. Filters: Balance due gt 0.",
+        "Workbook: Restaurant chain dummy data Sep-Nov 2026.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "Show November net sales for Indiranagar and Whitefield by channel, with orders and average order value.",
+      "source": "Restaurant chain dummy data Sep-Nov 2026.xlsx",
+      "summary": "Outlet: Indiranagar · Channel: Catering · Net sales: ₹2,22,300.00 · Orders: 2 · Average order value: ₹1,11,150.00\nOutlet: Whitefield · Channel: Catering · Net sales: ₹2,50,360.00 · Orders: 4 · Average order value: ₹62,590.00\nOutlet: Indiranagar · Channel: Dine-in · Net sales: ₹9,61,434.00 · Orders: 1510 · Average order value: ₹636.71",
+      "columns": [
+        {
+          "key": "Outlet",
+          "label": "Outlet",
+          "type": "text"
+        },
+        {
+          "key": "Channel",
+          "label": "Channel",
+          "type": "text"
+        },
+        {
+          "key": "sales",
+          "label": "Net sales",
+          "type": "money"
+        },
+        {
+          "key": "orders",
+          "label": "Orders",
+          "type": "number"
+        },
+        {
+          "key": "average_order_value",
+          "label": "Average order value",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Outlet": "Indiranagar",
+          "Channel": "Catering",
+          "sales": 22230000,
+          "orders": 2,
+          "average_order_value": 11115000
+        },
+        {
+          "Outlet": "Whitefield",
+          "Channel": "Catering",
+          "sales": 25036000,
+          "orders": 4,
+          "average_order_value": 6259000
+        },
+        {
+          "Outlet": "Indiranagar",
+          "Channel": "Dine-in",
+          "sales": 96143400,
+          "orders": 1510,
+          "average_order_value": 63671
+        },
+        {
+          "Outlet": "Whitefield",
+          "Channel": "Dine-in",
+          "sales": 84021900,
+          "orders": 1338,
+          "average_order_value": 62797
+        },
+        {
+          "Outlet": "Whitefield",
+          "Channel": "Zomato",
+          "sales": 35990300,
+          "orders": 876,
+          "average_order_value": 41085
+        },
+        {
+          "Outlet": "Indiranagar",
+          "Channel": "Zomato",
+          "sales": 41256500,
+          "orders": 1024,
+          "average_order_value": 40290
+        },
+        {
+          "Outlet": "Whitefield",
+          "Channel": "Swiggy",
+          "sales": 41129800,
+          "orders": 1074,
+          "average_order_value": 38296
+        },
+        {
+          "Outlet": "Indiranagar",
+          "Channel": "Swiggy",
+          "sales": 46400200,
+          "orders": 1216,
+          "average_order_value": 38158
+        },
+        {
+          "Outlet": "Indiranagar",
+          "Channel": "Takeaway",
+          "sales": 28864800,
+          "orders": 936,
+          "average_order_value": 30838
+        },
+        {
+          "Outlet": "Whitefield",
+          "Channel": "Takeaway",
+          "sales": 25034200,
+          "orders": 826,
+          "average_order_value": 30308
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "246 matching rows in Daily sales. Filters: Date gte 2026-11-01; Date lt 2026-12-01; Outlet in Indiranagar, Whitefield.",
+        "Average order value = total net sales / total orders. Refunds remain in net sales unless explicitly excluded; a zero-order group has no average order value.",
+        "Workbook: Restaurant chain dummy data Sep-Nov 2026.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "Rank outlets by net sales growth from December 2026 to January 2027, excluding catering, worst growth first.",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Outlet: Market · Net sales: ₹11,500.00 · Net sales · 2026-12: ₹12,000.00 · Net sales change: -₹500.00 · Net sales change %: -4.17%\nOutlet: Harbour · Net sales: ₹17,000.45 · Net sales · 2026-12: ₹15,000.30 · Net sales change: ₹2,000.15 · Net sales change %: 13.33%",
+      "columns": [
+        {
+          "key": "Outlet",
+          "label": "Outlet",
+          "type": "text"
+        },
+        {
+          "key": "net_sales",
+          "label": "Net sales",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_previous",
+          "label": "Net sales · 2026-12",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_change",
+          "label": "Net sales change",
+          "type": "money"
+        },
+        {
+          "key": "net_sales_growth",
+          "label": "Net sales change %",
+          "type": "percent"
+        }
+      ],
+      "rows": [
+        {
+          "Outlet": "Market",
+          "net_sales": 1150000,
+          "net_sales_previous": 1200000,
+          "net_sales_change": -50000,
+          "net_sales_growth": -4.166667
+        },
+        {
+          "Outlet": "Harbour",
+          "net_sales": 1700045,
+          "net_sales_previous": 1500030,
+          "net_sales_change": 200015,
+          "net_sales_growth": 13.334067
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "6 matching rows in Sales; 4 comparison rows. Filters: Date gte 2027-01-01; Date lt 2027-02-01; Channel ne Catering.",
+        "Comparison: 2026-12; Date gte 2026-12-01; Date lt 2027-01-01. Growth is (current − comparison) / comparison × 100; a zero comparison has no percentage.",
+        "Selected period: 2027-01; comparison: 2026-12. Net sales excludes tax. Catering excluded.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "Show January 2027 net sales and orders by channel, and average order value. Include refunds, exclude catering.",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Channel: Zomato · Net sales: ₹9,000.40 · Orders: 9 · Average order value: ₹1,000.04\nChannel: Direct · Net sales: ₹21,000.30 · Orders: 21 · Average order value: ₹1,000.01\nChannel: Refund · Net sales: -₹1,500.25 · Orders: 0 · Average order value: unavailable",
+      "columns": [
+        {
+          "key": "Channel",
+          "label": "Channel",
+          "type": "text"
+        },
+        {
+          "key": "sales",
+          "label": "Net sales",
+          "type": "money"
+        },
+        {
+          "key": "orders",
+          "label": "Orders",
+          "type": "number"
+        },
+        {
+          "key": "average_order_value",
+          "label": "Average order value",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Channel": "Zomato",
+          "sales": 900040,
+          "orders": 9,
+          "average_order_value": 100004
+        },
+        {
+          "Channel": "Direct",
+          "sales": 2100030,
+          "orders": 21,
+          "average_order_value": 100001
+        },
+        {
+          "Channel": "Refund",
+          "sales": -150025,
+          "orders": 0,
+          "average_order_value": "—"
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "6 matching rows in Sales. Filters: Date gte 2027-01-01; Date lt 2027-02-01; Channel ne Catering.",
+        "Average order value = total net sales / total orders. Refunds remain in net sales unless explicitly excluded; a zero-order group has no average order value.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "And December 2026, excluding catering?",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Channel: Zomato · Net sales: ₹9,000.20 · Orders: 9 · Average order value: ₹1,000.02\nChannel: Direct · Net sales: ₹18,000.10 · Orders: 20 · Average order value: ₹900.01",
+      "columns": [
+        {
+          "key": "Channel",
+          "label": "Channel",
+          "type": "text"
+        },
+        {
+          "key": "sales",
+          "label": "Net sales",
+          "type": "money"
+        },
+        {
+          "key": "orders",
+          "label": "Orders",
+          "type": "number"
+        },
+        {
+          "key": "average_order_value",
+          "label": "Average order value",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Channel": "Zomato",
+          "sales": 900020,
+          "orders": 9,
+          "average_order_value": 100002
+        },
+        {
+          "Channel": "Direct",
+          "sales": 1800010,
+          "orders": 20,
+          "average_order_value": 90001
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "4 matching rows in Sales. Filters: Date gte 2026-12-01; Date lt 2027-01-01; Channel ne Catering.",
+        "Follow-up keeps the previous grouping and measures. Selected period: 2026-12. Catering excluded.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "Show monthly net sales by outlet for December 2026 and January 2027, excluding catering. Group the date into YYYY-MM month.",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Month: 2026-12 · Outlet: Harbour · Net Sales: ₹15,000.30\nMonth: 2026-12 · Outlet: Market · Net Sales: ₹12,000.00\nMonth: 2027-01 · Outlet: Harbour · Net Sales: ₹17,000.45",
+      "columns": [
+        {
+          "key": "Month",
+          "label": "Month",
+          "type": "text"
+        },
+        {
+          "key": "Outlet",
+          "label": "Outlet",
+          "type": "text"
+        },
+        {
+          "key": "NetSales",
+          "label": "Net Sales",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Month": "2026-12",
+          "Outlet": "Harbour",
+          "NetSales": 1500030
+        },
+        {
+          "Month": "2026-12",
+          "Outlet": "Market",
+          "NetSales": 1200000
+        },
+        {
+          "Month": "2027-01",
+          "Outlet": "Harbour",
+          "NetSales": 1700045
+        },
+        {
+          "Month": "2027-01",
+          "Outlet": "Market",
+          "NetSales": 1150000
+        }
+      ],
+      "sections": [],
+      "notes": [
+        "10 matching rows in Sales. Filters: Date gte 2026-12-01; Date lt 2027-02-01; Channel ne Catering.",
+        "The month grouping uses a transform that outputs YYYY‑MM. The date range includes all rows from 2026‑12‑01 up to but not including 2027‑02‑01, covering December 2026 and January 2027. Catering channel rows are excluded as requested.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero."
+      ]
+    },
+    {
+      "question": "Which vendors are overdue and what bank cash remains if we pay their recorded Balance due?",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Bank cash after paying overdue: unavailable\nVendor: Harbour Greens · Overdue balances: ₹4,000.55\nVendor: Daily Milk · Overdue balances: ₹2,000.10\n2 result sections below.",
+      "columns": [
+        {
+          "key": "Vendor",
+          "label": "Vendor",
+          "type": "text"
+        },
+        {
+          "key": "overdue_total",
+          "label": "Overdue balances",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Vendor": "Harbour Greens",
+          "overdue_total": 400055
+        },
+        {
+          "Vendor": "Daily Milk",
+          "overdue_total": 200010
+        }
+      ],
+      "sections": [
+        {
+          "title": "Latest recorded bank cash",
+          "columns": [
+            {
+              "key": "Txn date",
+              "label": "Txn date",
+              "type": "text"
+            },
+            {
+              "key": "Balance",
+              "label": "Balance",
+              "type": "money"
+            }
+          ],
+          "rows": [
+            {
+              "Txn date": "2027-01-31",
+              "Balance": 2500000
+            }
+          ],
+          "notes": [
+            "4 matching rows in Bank. No row filters.",
+            "Showing 1 of 4 results. Source totals use all matching rows."
+          ]
+        }
+      ],
+      "notes": [
+        "1 additional row(s) could not be evaluated because a numeric filter value is missing or invalid. Totals cover known matching rows; a complete cash scenario is unavailable. These uncertain rows are included in the evidence.",
+        "2 matching rows in Invoices. Filters: Balance due gt 0; Due date lt 2027-01-31.",
+        "Recorded Balance due is used. A missing balance prevents a complete cash-after-payment scenario.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero.",
+        "Bank cash after paying overdue: section 2 (Balance) subtract section 1 (overdue_total). Aggregates use all matching rows; detail queries use their first sorted row. This is a snapshot scenario and assumes no other movements."
+      ]
+    },
+    {
+      "question": "Use Invoice total minus Amount paid to calculate outstanding for each invoice. Which vendors are overdue, and how much bank cash remains after paying all overdue balances?",
+      "source": "restaurant-year-end-sample.xlsx",
+      "summary": "Bank cash after paying overdue: ₹17,899.35\nVendor: Harbour Greens · Overdue balances: ₹4,000.55\nVendor: Daily Milk · Overdue balances: ₹2,000.10\nVendor: Clean Care · Overdue balances: ₹1,100.00\n2 result sections below.",
+      "columns": [
+        {
+          "key": "Vendor",
+          "label": "Vendor",
+          "type": "text"
+        },
+        {
+          "key": "overdue_total",
+          "label": "Overdue balances",
+          "type": "money"
+        }
+      ],
+      "rows": [
+        {
+          "Vendor": "Harbour Greens",
+          "overdue_total": 400055
+        },
+        {
+          "Vendor": "Daily Milk",
+          "overdue_total": 200010
+        },
+        {
+          "Vendor": "Clean Care",
+          "overdue_total": 110000
+        }
+      ],
+      "sections": [
+        {
+          "title": "Latest recorded bank cash",
+          "columns": [
+            {
+              "key": "Txn date",
+              "label": "Txn date",
+              "type": "text"
+            },
+            {
+              "key": "Balance",
+              "label": "Balance",
+              "type": "money"
+            }
+          ],
+          "rows": [
+            {
+              "Txn date": "2027-01-31",
+              "Balance": 2500000
+            }
+          ],
+          "notes": [
+            "4 matching rows in Bank. No row filters.",
+            "Showing 1 of 4 results. Source totals use all matching rows."
+          ]
+        }
+      ],
+      "notes": [
+        "3 matching rows in Invoices. Filters: calculated_balance gt 0; Due date lt 2027-01-31.",
+        "Outstanding is calculated as Invoice total minus Amount paid, including the invoice with an unavailable recorded balance.",
+        "Workbook: restaurant-year-end-sample.xlsx. Monetary inputs are rupees; calculations use decimal arithmetic and are rounded to paise for display. Blank means unavailable, not automatically zero.",
+        "Bank cash after paying overdue: section 2 (Balance) subtract section 1 (overdue_total). Aggregates use all matching rows; detail queries use their first sorted row. This is a snapshot scenario and assumes no other movements."
+      ]
+    }
+  ]
+}

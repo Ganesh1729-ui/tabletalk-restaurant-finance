@@ -33,7 +33,7 @@ export function answerPdf(a: Answer): Promise<Buffer> {
     text(a.summary, 12);
     for (const m of a.metrics)
       text(
-        `${m.label}: ${m.type === "money" ? money(m.value) : m.type === "percent" ? m.value.toFixed(1) + "%" : m.value}`,
+        `${m.label}: ${m.type === "money" ? money(m.value) : m.type === "percent" ? m.value.toFixed(2) + "%" : m.value}`,
         12,
       );
     doc.moveDown();
@@ -43,7 +43,7 @@ export function answerPdf(a: Answer): Promise<Buffer> {
         const line = a.columns
           .map(
             (c) =>
-              `${c.label}: ${r[c.key] === "—" ? "unavailable" : c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(1) + "%" : r[c.key]}`,
+              `${c.label}: ${r[c.key] === "—" ? "unavailable" : c.type === "money" ? money(Number(r[c.key])) : c.type === "percent" ? Number(r[c.key]).toFixed(2) + "%" : r[c.key]}`,
           )
           .join("  |  ");
         text(line, 9);
@@ -73,6 +73,7 @@ export function answerPdf(a: Answer): Promise<Buffer> {
       `Generated ${a.createdAt}. Workbook: ${a.sourceFilename || "Restaurant chain dummy data Sep-Nov 2026.xlsx"}. ${a.period}.`,
       8,
     );
+    if (a.sourceHash) text(`Source SHA-256: ${a.sourceHash}`, 8);
     doc.end();
   });
 }

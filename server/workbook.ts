@@ -2,7 +2,8 @@ import JSZip from "jszip";
 import { XMLParser } from "fast-xml-parser";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { date, scalar } from "./data.ts";
+import { date } from "./data.ts";
+import { numeric } from "./numbers.ts";
 import type { Cell, Data, RawRow, ColumnType } from "./types.ts";
 
 function inspectZip(buffer: Buffer) {
@@ -37,27 +38,36 @@ const array = <T>(x: T | T[] | undefined): T[] =>
 export function columnType(name: string, values: Cell[]): ColumnType {
   if (/date|^as of$|received on|period from|period to/i.test(name))
     return "date";
+  if (/\b(id|mid|code|phone|account)\b|invoice\s+(no|number)\b/i.test(name))
+    return "text";
+  const moneyName =
+    /amount|sales|revenue|paid|received|payout|value|balance|total|cost|price|discount|commission|penalt|promotions|cash|upi|^card$|^net$|^gross$|gst|cgst|sgst|igst|^tds|withdrawal|deposit|difference|loyalty|collected by aggregator/i.test(
+      name,
+    ) &&
+    !/count|orders|no\.|number|\brate\b|person|manager|employee|contact|address|phone|description|remarks|narration|status|channel|category|method|cashier|(?:paid|received)\s+(?:by|to)|\b(id|mid|code|ref|reference|name)\b/i.test(
+      name,
+    );
   const present = values.filter((v) => v !== null && v !== "");
-  if (!present.length) return "text";
+  if (!present.length)
+    return moneyName
+      ? "money"
+      : /orders|count|quantity|qty|seats|credit days/i.test(name)
+        ? "number"
+        : "text";
   if (present.every((v) => typeof v === "boolean")) return "boolean";
   if (
-    present.every(
-      (v) =>
-        typeof v === "number" ||
-        /^[₹\s(+-]?[\d,]+(?:\.\d+)?\)?$/.test(String(v)),
-    )
+    moneyName ||
+    /orders|count|quantity|qty|seats|credit days/i.test(name) ||
+    present.every((v) => numeric(v) !== null)
   ) {
     if (
       /(?:gst|tax|interest|discount) rate|percent|margin %|growth %/i.test(name)
     )
-      return "percent";
-    if (
-      /amount|sales|revenue|paid|received|payout|value|balance|total|cost|price|discount|commission|penalt|promotions|cash|upi|^card$|^net$|^gross$|gst|cgst|sgst|igst|^tds|withdrawal|deposit|difference|loyalty|collected by aggregator/i.test(
-        name,
-      ) &&
-      !/count|orders|no\.|number|\brate\b|\bid$|code$/i.test(name)
-    )
-      return "money";
+      return /rate/i.test(name) &&
+        present.every((v) => numeric(v)?.abs().lte(1))
+        ? "fraction"
+        : "percent";
+    if (moneyName) return "money";
     return "number";
   }
   if (
