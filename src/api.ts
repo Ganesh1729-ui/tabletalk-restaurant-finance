@@ -1,5 +1,14 @@
-export const headers = () => ({
+import { answerReceipt } from "./history";
+export const headers = (url = "") => ({
   "X-Access-Key": localStorage.getItem("tabletalk-key") || "",
+  ...(url.match(/\/api\/answers\/([^/]+)/)?.[1] &&
+  answerReceipt(url.match(/\/api\/answers\/([^/]+)/)![1])
+    ? {
+        "X-Answer-Receipt": answerReceipt(
+          url.match(/\/api\/answers\/([^/]+)/)![1],
+        )!,
+      }
+    : {}),
 });
 export async function api<T = any>(
   url: string,
@@ -8,7 +17,7 @@ export async function api<T = any>(
   const r = await fetch(url, {
     ...options,
     headers: {
-      ...headers(),
+      ...headers(url),
       ...(options?.body instanceof FormData
         ? {}
         : { "Content-Type": "application/json" }),
@@ -25,7 +34,7 @@ export async function api<T = any>(
   return r.json();
 }
 export async function download(url: string, name: string) {
-  const r = await fetch(url, { headers: headers() });
+  const r = await fetch(url, { headers: headers(url) });
   if (!r.ok) throw new Error("Download failed. Please try again.");
   const blob = await r.blob();
   const href = URL.createObjectURL(blob);

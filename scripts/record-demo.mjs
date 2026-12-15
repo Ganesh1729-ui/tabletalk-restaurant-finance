@@ -7,7 +7,7 @@ const context = await browser.newContext({
   recordVideo: { dir: "runtime/video", size: { width: 1440, height: 960 } },
 });
 const page = await context.newPage();
-await page.goto("http://localhost:3000");
+await page.goto(process.env.DEMO_URL||"http://localhost:3000");
 await page.locator(".question-card").first().waitFor();
 await page.waitForTimeout(1600);
 const prompts = [
@@ -16,6 +16,7 @@ const prompts = [
   "Which outlet did best last month?",
   "Compare Zomato payouts to sales for each outlet in October. Which gap is biggest?",
   "Which vendors are overdue, and what happens to cash if we pay them all this week?",
+  "Plan overdue vendor payments but keep ₹180 lakh in bank",
 ];
 for (let i = 0; i < prompts.length; i++) {
   if (i) {
@@ -84,5 +85,5 @@ await context.close();
 await fs.copyFile(await video.path(), "docs/demo.webm");
 await browser.close();
 console.log(
-  "Recorded docs/demo.webm: five real questions, evidence drill-down, cash scenario, and a follow-up.",
+  "Recorded docs/demo.webm: six real questions, evidence drill-down, cash-buffer planning, and a follow-up.",
 );

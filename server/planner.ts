@@ -24,6 +24,7 @@ export const planSchema = z.object({
   cashImpact: z.boolean(),
   compare: z.boolean(),
   allTime: z.boolean(),
+  reserve: z.number().int().nonnegative().max(100000000000).optional(),
   unsupported: z.string().optional(),
 });
 const months = [
@@ -42,9 +43,12 @@ const months = [
 ];
 export function localPlan(question: string, data: Data, previous?: Plan): Plan {
   const q = question.toLowerCase();
-  const hasVendor =
-    /vendor|supplier|owe|overdue|pay them|pay all|unpaid|payable/.test(q);
   const hasAggregator = /zomato|swiggy|aggregator|payout|settlement/.test(q);
+  const cateringIntent = /catering|receivable|client/.test(q);
+  const hasVendor =
+    !cateringIntent &&
+    (!hasAggregator || /vendor|supplier/.test(q)) &&
+    /vendor|supplier|owe|overdue|pay them|pay all|unpaid|payable/.test(q);
   const hasVariance =
     /variance|shortage|short at|cashier|cash.*upi|upi.*cash/.test(q);
   const hasSales =
@@ -110,6 +114,25 @@ export function localPlan(question: string, data: Data, previous?: Plan): Plan {
         q,
       ),
   };
+  const reserveMatch = q.match(
+    /(?:keep|retain|reserve|buffer)(?:ing)?\s+(?:at least\s+)?(?:₹|rs\.?\s*|inr\s*)?([\d,]+(?:\.\d+)?)\s*(crores?|cr\b|lakhs?|lacs?|lakh|lac|l\b|k\b|thousand)?/,
+  );
+  if (reserveMatch) {
+    const n = Number(reserveMatch[1].replaceAll(",", ""));
+    const unit = reserveMatch[2] || "";
+    const multiplier = /^(crore|cr)/.test(unit)
+      ? 10000000
+      : /^(lakh|lac|l$)/.test(unit)
+        ? 100000
+        : /^(k|thousand)/.test(unit)
+          ? 1000
+          : 1;
+    p.reserve = Math.round(n * multiplier * 100);
+    p.intent = "vendors";
+    p.cashImpact = true;
+    if (!Number.isSafeInteger(p.reserve) || p.reserve > 100000000000)
+      p.unsupported = "Choose a cash buffer below ₹100 crore.";
+  }
   if (same) {
     p.outlet = previous?.outlet;
     p.channel = previous?.channel;
@@ -251,6 +274,7 @@ export async function planQuestion(
       p.overdue = fallback.overdue;
       p.cashImpact = fallback.cashImpact;
       p.allTime = fallback.allTime;
+      p.reserve = fallback.reserve;
     }
     if (p.vendorId && !data.vendors.has(p.vendorId)) return fallback;
     if (!["2026-09", "2026-10", "2026-11"].includes(p.month) && !p.allTime)

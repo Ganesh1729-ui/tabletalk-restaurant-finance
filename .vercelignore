@@ -1,0 +1,7 @@
+.env*
+!.env.example
+runtime
+docs
+tests
+.git
+node_modules

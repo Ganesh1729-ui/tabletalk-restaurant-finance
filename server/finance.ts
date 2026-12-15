@@ -205,10 +205,11 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
     a.summary = `${vendorIds.length} vendors have ${money(total)} ${p.overdue ? "overdue" : "outstanding"} across ${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}${p.outlet ? ` at ${p.outlet}` : ""}. ${p.cashImpact ? `Paying ${p.overdue ? "these overdue balances" : "all these balances"} would leave ${money(bank.balance - total)} in the operating bank account.` : `${money(overdue)} is past its due date.`}`;
     a.metrics = [
       metric(p.overdue ? "Overdue balance" : "Total outstanding", total),
-      metric(
-        p.cashImpact ? "Bank after payment" : "Overdue balance",
-        p.cashImpact ? bank.balance - total : overdue,
-      ),
+      p.cashImpact
+        ? metric("Bank after payment", bank.balance - total)
+        : p.overdue
+          ? { label: "Open invoices", value: invoices.length, type: "number" }
+          : metric("Overdue balance", overdue),
       { label: "Vendors to pay", value: vendorIds.length, type: "number" },
     ];
     a.columns = [
@@ -275,6 +276,59 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
       "What happens to cash if we pay them all this week?",
       "Show bank balance",
     ];
+    if (p.reserve !== undefined) {
+      a.notes = a.notes.filter((n) => !n.startsWith("Scenario:"));
+      const budget = Math.max(0, bank.balance - p.reserve);
+      const ordered = [...invoices].sort(
+        (a, b) =>
+          a.due.localeCompare(b.due) ||
+          a.date.localeCompare(b.date) ||
+          a.vendor.localeCompare(b.vendor) ||
+          a.id.localeCompare(b.id),
+      );
+      let spent = 0;
+      const selected = ordered.filter((i) => {
+        if (spent + i.balance <= budget) {
+          spent += i.balance;
+          return true;
+        }
+        return false;
+      });
+      a.title = "A payment plan that keeps your cash buffer";
+      a.summary =
+        p.reserve > bank.balance
+          ? `Your requested buffer of ${money(p.reserve)} is above the ${money(bank.balance)} bank balance. No payments fit this scenario.`
+          : `Keeping ${money(p.reserve)} in bank leaves ${money(budget)} available. You can clear ${selected.length} complete ${p.overdue ? "overdue " : ""}invoices for ${money(spent)}, leaving ${money(bank.balance - spent)} in bank and ${money(total - spent)} of the selected dues unpaid.`;
+      a.metrics = [
+        metric("Available to pay", budget),
+        metric("Planned payments", spent),
+        metric("Bank after payment", bank.balance - spent),
+      ];
+      a.notes.unshift(
+        `Scenario arithmetic: ${money(bank.balance)} bank balance − ${money(p.reserve)} requested buffer = ${money(budget)} available (floored at zero). Actual planned payment ${money(spent)} leaves ${money(bank.balance - spent)} in bank. The data is the 30 November snapshot.`,
+      );
+      a.columns = [
+        { key: "vendor", label: "Vendor" },
+        { key: "invoice", label: "Invoice" },
+        { key: "due", label: "Due date" },
+        { key: "amount", label: "Pay", type: "money" },
+      ];
+      a.rows = selected.map((i) => ({
+        vendor: i.name,
+        invoice: i.id,
+        due: i.due,
+        amount: i.balance,
+      }));
+      a.notes.unshift(
+        "Planning rule: work through open invoices by oldest due date first. Pay a complete remaining invoice balance only if it fits the available budget; skip larger invoices that do not fit and continue. This is a transparent rule, not an optimization or a payment instruction. No partial payments or new cash movements are assumed.",
+      );
+      a.refs.push(bank.ref);
+      a.followUps = [
+        "Plan overdue vendor payments but keep ₹180 lakh in bank",
+        "What happens to cash if we pay all overdue vendors?",
+        "Show bank balance",
+      ];
+    }
   } else if (p.intent === "sales") {
     const sales = d.sales.filter(
       (s) =>

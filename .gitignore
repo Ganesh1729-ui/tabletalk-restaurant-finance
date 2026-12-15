@@ -7,3 +7,6 @@ runtime/
 test-results/
 playwright-report/
 *.log
+.vercel/
+
+.vercel

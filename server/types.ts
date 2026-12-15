@@ -116,6 +116,7 @@ export type Plan = {
   cashImpact: boolean;
   compare: boolean;
   allTime: boolean;
+  reserve?: number;
   unsupported?: string;
 };
 export type Column = {
@@ -130,6 +131,7 @@ export type SourceGroup = {
   description: string;
 };
 export type Answer = {
+  receipt?: string;
   id: string;
   question: string;
   title: string;

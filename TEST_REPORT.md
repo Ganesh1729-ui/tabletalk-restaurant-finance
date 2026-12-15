@@ -4,7 +4,7 @@ Verified locally on 15 December 2026 against the included workbook.
 
 ## Automated results
 
-- **27/27 tests pass:** independent source controls, all outlet/month/channel totals, both aggregator payout cohorts and outlet gaps, vendor and overdue totals, due-today boundary, partial payments, full bank UTR matching, contextual follow-ups, invoice drill-down, unknown questions, out-of-period/profit refusal, actual PDF generation, provider rate-limit cooldown, and rejection of paid OpenRouter model IDs.
+- **31/31 tests pass:** independent source controls, all outlet/month/channel totals, both aggregator payout cohorts and outlet gaps, vendor and overdue totals, due-today boundary, partial payments, full bank UTR matching, contextual follow-ups, invoice drill-down, unknown questions, out-of-period/profit refusal, actual PDF generation, provider rate-limit cooldown, and rejection of paid OpenRouter model IDs. New tests cover signed receipt reconstruction, tampering, changed workbooks, and the cash-buffer planner.
 - **36/36 startup reconciliation controls pass.** Full details are in `docs/verification.json`.
 - **Production build passes:** TypeScript and Vite.
 - **HTTP integration checks pass:** health, invalid/missing inputs, source pagination, fresh answers, PDF/CSV/XLSX responses, invalid audio, conversation lifecycle, and secret-free metadata.
@@ -41,12 +41,23 @@ The actual application was opened and operated in the ChatGPT built-in browser, 
 
 A mobile drawer issue was found during this review and fixed: switching sections now closes the drawer; closed navigation is hidden from interaction. The desktop/mobile checks also caught and fixed a decorative illustration overflow. The hosting health endpoint is intentionally public so shared-key protection does not break deployment health checks; customer-data endpoints remain protected when a key is configured.
 
-## Still requires your manual setup or device
+## Hosting status and remaining manual checks
 
 - **Telegram end-to-end delivery:** requires `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ALLOWED_CHAT_IDS`. Provider API keys do not create a Telegram bot. Follow `DEPLOYMENT.md`.
 - **Live microphone recording:** requires your browser's microphone permission and audio device. File-based voice upload and the real transcription service are verified; your physical microphone was not recorded during testing.
-- **Public server deployment:** the deployable app, Dockerfile, Render blueprint, and exact steps are included. A hosting account must be connected. The public video viewer is not a deployed finance API.
+- **Public server deployment is complete:** [https://tabletalk-finance.vercel.app](https://tabletalk-finance.vercel.app) serves the real application and Excel-backed API on Vercel. Production HTTP and browser suites pass. The video viewer remains a separate link.
 - **Permanent submission recording URL:** the recording is included and publicly viewable through the repository/Pages viewer. Upload it to Drive/Loom/YouTube if your evaluator specifically requires one of those hosts.
 - **Production identity and tenant isolation:** this assignment uses one dummy company and optional shared-key access. Real multi-customer authorization is beyond this prototype.
 
 The complete source Excel stays unchanged. All results use integer paise and are checked against independently extracted controls; generated PDFs use “INR” in place of the rupee glyph to ensure portable font support.
+
+## Vercel deployment checks
+
+- Deployed using Vercel CLI to **https://tabletalk-finance.vercel.app**. This URL is public and does not require a Vercel account.
+- Production health and metadata return JSON from the real API; 36 workbook controls pass.
+- Production HTTP suite and desktop/mobile browser suite pass, including generated PDF, evidence CSV, and Excel downloads.
+- The built-in browser asked an overdue-vendor question, used the cash-buffer form, reloaded the page, reopened history, downloaded the PDF, and inspected the original invoice rows successfully.
+- Retaining ₹1,80,00,000.00 selected 31 complete overdue invoice balances totaling ₹11,61,640.90 and left ₹1,80,03,391.05 in snapshot bank cash.
+- The built-in browser uploaded a real WAV to the hosted transcription endpoint, reviewed its transcript, and received the verified November outlet ranking.
+- Answer receipt tests prove reconstruction without a local database, reject tampering, and reject a changed source hash. The local HTTP/browser suites also pass with SQLite disabled to simulate the serverless environment.
+- API keys are hidden production variables, excluded from Git and frontend assets. History is stored in the same browser instead of an ephemeral cloud SQLite file.

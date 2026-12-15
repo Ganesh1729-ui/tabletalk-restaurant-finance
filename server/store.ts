@@ -1,18 +1,25 @@
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync as Database } from "node:sqlite";
 import fs from "node:fs";
 import type { Answer, Plan } from "./types.ts";
-fs.mkdirSync("runtime", { recursive: true });
-const db = new DatabaseSync("runtime/tabletalk.sqlite");
-db.exec(
+let db: Database | undefined;
+if (!process.env.VERCEL) {
+  const { DatabaseSync } = await import("node:sqlite");
+  fs.mkdirSync("runtime", { recursive: true });
+  db = new DatabaseSync("runtime/tabletalk.sqlite");
+}
+db?.exec(
   "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, title TEXT NOT NULL, updated TEXT NOT NULL); CREATE TABLE IF NOT EXISTS answers (id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, body TEXT NOT NULL, created TEXT NOT NULL); CREATE INDEX IF NOT EXISTS answers_conversation ON answers(conversation_id, created);",
 );
 export const conversations = () =>
   db
-    .prepare(
-      "SELECT id,title,updated FROM conversations ORDER BY updated DESC LIMIT 50",
-    )
-    .all();
+    ? db
+        .prepare(
+          "SELECT id,title,updated FROM conversations ORDER BY updated DESC LIMIT 50",
+        )
+        .all()
+    : [];
 export function history(id: string): Answer[] {
+  if (!db) return [];
   return (
     db
       .prepare(
@@ -23,6 +30,7 @@ export function history(id: string): Answer[] {
 }
 export const prior = (id: string): Plan | undefined => history(id).at(-1)?.plan;
 export function save(conversationId: string, a: Answer) {
+  if (!db) return;
   db.prepare(
     "INSERT INTO conversations(id,title,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET updated=excluded.updated",
   ).run(conversationId, a.question.slice(0, 85), a.createdAt);
@@ -31,11 +39,13 @@ export function save(conversationId: string, a: Answer) {
   ).run(a.id, conversationId, JSON.stringify(a), a.createdAt);
 }
 export function getAnswer(id: string): Answer | undefined {
+  if (!db) return undefined;
   const row = db.prepare("SELECT body FROM answers WHERE id=?").get(id) as
     { body: string } | undefined;
   return row ? JSON.parse(row.body) : undefined;
 }
 export function removeConversation(id: string) {
+  if (!db) return;
   db.prepare("DELETE FROM answers WHERE conversation_id=?").run(id);
   db.prepare("DELETE FROM conversations WHERE id=?").run(id);
 }

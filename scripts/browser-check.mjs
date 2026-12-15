@@ -10,7 +10,7 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-await page.goto("http://localhost:3000");
+await page.goto(process.env.TEST_URL||"http://localhost:3000");
 await page.getByRole("heading", { name: "Less digging." }).waitFor();
 await page.getByRole("button", { name: "Sales & growth", exact: true }).click();
 assert.equal(await page.locator(".question-card").count(), 1);

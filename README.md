@@ -1,14 +1,75 @@
-# TableTalk
+# TableTalk — restaurant finance assignment
 
-Restaurant finance, in conversation. Ask a question, get a fresh answer from the supplied Excel file, inspect its exact source rows, and download a PDF. Connect the same engine to Telegram for text and voice notes.
+**[Try the working website](https://tabletalk-finance.vercel.app)** · [Watch the demo](https://ganesh1729-ui.github.io/tabletalk-restaurant-finance/) · [Setup and deployment](DEPLOYMENT.md) · [Test results](TEST_REPORT.md)
+
+I built TableTalk for the restaurant finance assignment. The idea is simple: ask about the business instead of opening several spreadsheets. The website reads the supplied Excel workbook, works out the answer when a question arrives, and shows which rows it used.
 
 ![TableTalk](docs/welcome.png)
 
-**[Watch the screen recording](https://ganesh1729-ui.github.io/tabletalk-restaurant-finance/)** · **[Deployment and manual steps](DEPLOYMENT.md)** · **[Verification evidence](docs/verification.json)**
+## Try these
+
+- How much did Zomato pay us in October, and does it match our sales?
+- Which vendors haven't we paid, and how much do we owe them?
+- Which outlet did best last month?
+- Compare Zomato payouts to sales for each outlet in October. Which gap is biggest?
+- Plan overdue vendor payments but keep ₹180 lakh in bank.
+- Follow up with “What about Swiggy?” or “And the previous month?”
+
+Questions are processed by a real backend on Vercel. This is not a static page or a prerecorded answer demo.
+
+## What I added
+
+**Cash-buffer payment planner.** After a vendor answer, enter a minimum bank balance. The app works out which complete unpaid invoice balances fit. It considers oldest due dates first, skips a bill if it cannot fit, and clearly states the rule. It does not execute payments or claim to find an optimal plan.
+
+**Calculation receipts.** Every new answer has a small signed ticket containing the question, query plan, and workbook hash. The server can rebuild its evidence or PDF even after a serverless instance restarts. Changing the ticket fails verification; replacing the workbook makes the old ticket stale.
+
+**Check the answer yourself.** Open exact Excel rows, download source evidence as CSV, or export the answer as a PDF. The app also explains mixed dates, vendor aliases, blank receipts, missing GSTINs, and bank-reference differences.
+
+The website remembers conversations in the same browser, supports saved answers and voice-note uploads, and works on mobile. A Telegram adapter is included; connecting an actual bot needs your BotFather token and allowed chat IDs.
+
+## How it works
+
+React/Vite is the frontend. Express is the API. ExcelJS reads the workbook, with a small OOXML cache reader to recover cached zero formula results. Gemini 3.5 Flash-Lite interprets questions, with Groq GPT-OSS 120B and OpenRouter's free router as fallbacks. Groq Whisper transcribes voice notes.
+
+The models choose a validated query plan. **They do not calculate the financial amounts.** TypeScript calculates from the raw source rows using integer paise. Unknown or unsupported requests get an explanation instead of an invented number. Only the question, schema, outlet names, and prior plan go to the text model; financial rows stay on the backend.
+
+Vercel serves the website and API. Browser storage keeps the last 20 conversations, up to 25 answers each, on that device. Local development also supports SQLite. There is no paid database dependency.
+
+## How I checked the numbers
+
+```sh
+npm test
+npm run verify
+npm run build
+npm run test:http
+# With a running server:
+npm run test:browser
+```
+
+There are **31 tests** and **36 workbook reconciliation controls**. The independent reference script, `scripts/reference.py`, reads XLSX ZIP/XML directly with Python Decimal. Tests compare the app against its outlet/month/channel totals, aggregator receipts, vendor dues, overdue balances, and bank cash. Other tests check receipt tampering, changed source files, cash-buffer boundaries, follow-up context, and PDFs.
+
+| Check | Result from this workbook |
+| --- | --- |
+| Zomato received in October | ₹23,00,066.65 |
+| Expected for those same settlements | ₹24,20,192.77 |
+| October Zomato POS net sales | ₹28,83,611.00 |
+| Unreceived/short settlement amount | ₹1,20,126.12 |
+| Vendor outstanding | ₹42,11,215.50 across 41 vendors |
+| Overdue at 30 November | ₹18,60,082.70 across 31 vendors |
+| Best November outlet by net sales | Koramangala, ₹24,01,319.00 |
+
+## Assumptions
+
+- Source: the included dummy workbook, **1 September–30 November 2026**. It is a downloaded snapshot, not a live Google Sheets connection. “Last month” is pinned to November for this December assignment.
+- “Paid in October” uses payout date. Calendar-month sales are shown separately because weekly settlements cross months. Missing cash is checked against expected payout after the listed deductions, not simply sales minus receipts.
+- Vendor outstanding is invoice total including GST minus paid amount. Part-paid bills count. Due dates before 30 November are overdue; bills due that day are not.
+- Vendor IDs resolve bill-name variations. Numeric text dates are parsed day-first. Full UTRs inside bank narration match the 190 received settlements.
+- “Best” means net sales before GST, not profit. Catering is already in Daily sales and is not counted twice. Central Kitchen and Staff Canteen remain separate purchasing locations.
+- Cash scenarios use closing bank cash and assume no new receipts or expenses. They are scenarios from the snapshot, not current-week forecasts.
 
 ## Run locally
 
-Requires Node.js 24. Python 3 is only needed to regenerate the independent test controls.
+Requires Node.js 24. Python is only needed to regenerate independent controls.
 
 ```sh
 npm ci
@@ -16,75 +77,10 @@ cp .env.example .env
 npm run dev
 ```
 
-On Windows, use `Copy-Item .env.example .env` instead of `cp`. If `.env` already exists, keep it. Open **http://localhost:3000**. The included workbook is loaded at startup. Text questions work without API credentials.
+On Windows use `Copy-Item .env.example .env`. Keep an existing `.env`. Open http://localhost:3000. Text questions work without AI keys. Production: `npm run build`, then `npm start`.
 
-For a production build: `npm run build` then `npm start`. Docker and a Render blueprint are included. See [DEPLOYMENT.md](DEPLOYMENT.md) for environment variables, Telegram, hosting, persistent history, and submission steps.
+## AI tools and limits
 
-## What works
+OpenAI Codex helped with the implementation, workbook inspection, UI, and tests. Playwright and the built-in browser were used to check the app. The code and this explanation should be read with that disclosure; I am not claiming it was all handwritten.
 
-- Natural-language web chat and Telegram text/voice messages, with follow-up context.
-- Zomato/Swiggy receipts, deductions, settlement reconciliation, bank matching, and outlet comparisons.
-- Outstanding vendors, partial payments, overdue balances, individual vendor invoices, and pay-vendors cash scenarios.
-- Outlet and channel sales, prior-month comparisons, purchases, catering receivables, cash/UPI exceptions, and bank movements.
-- Exact Excel row evidence, CSV export, on-demand PDFs, saved answers, persistent conversation history, and mobile layouts.
-- Explicit refusal when the source cannot establish an answer, including profit or out-of-period data.
-
-## Approach
-
-The backend reads all 13 worksheets with ExcelJS, using typed values and cached formula results. A targeted OOXML cache reader preserves genuine cached zeros that ExcelJS omits. Raw rows remain unchanged and retain their original worksheet and Excel row numbers.
-
-A validated query plan selects a fixed set of ledger operations. Gemini **`gemini-3.5-flash-lite`** interprets questions; Groq **`openai/gpt-oss-120b`** and **`openrouter/free`** provide fallbacks. Provider failure falls back to the local parser. A model never generates or executes SQL, code, or financial arithmetic. Only the question, query schema, outlet names, and prior plan are sent to the text model, not the workbook's financial rows. Voice uploads go to Groq Whisper, with Gemini as a fallback. Keys stay on the server.
-
-Calculations run on demand in TypeScript using **integer paise**, with Indian currency formatting at presentation time. SQLite stores conversations and answer snapshots under the ignored `runtime/` directory. React/Vite provides the interface; Express serves the API and frontend; PDFKit creates downloadable documents.
-
-## How numbers are checked
-
-```sh
-npm test
-npm run verify
-npm run build
-# Optional live provider and voice tests (requires .env and an audio fixture)
-npm run check:providers
-# Browser tests, with the server running:
-npx playwright install chromium
-npm run test:browser
-```
-
-There are 36 startup controls: all 24 outlet-month sales totals against the workbook Summary, overall sales, purchase totals, vendor outstanding, bank closing/roll-forward, per-row arithmetic, settlement-period POS totals, unique keys, and exact UTR bank matches.
-
-`scripts/reference.py` separately reads the original XLSX ZIP/XML using Python's standard library and `Decimal`. Its checked-in control fixture covers every outlet/month/channel, both aggregators by payout month and outlet, every billed vendor, overdue balances, catering receivables, and closing cash. Tests compare the application to those independent controls. Regenerate with `python scripts/reference.py` when intentionally replacing the source; do not update expected values merely to make a failing test pass.
-
-Examples from this workbook:
-
-| Question | Verified answer |
-| --- | --- |
-| Zomato paid in October | ₹23,00,066.65 |
-| Expected for the same payout-date cohort | ₹24,20,192.77 |
-| October Zomato POS net sales | ₹28,83,611.00 |
-| Unreceived/short for that cohort | ₹1,20,126.12 |
-| Largest unresolved October Zomato gap | Whitefield, ₹64,964.27 |
-| Vendor outstanding | ₹42,11,215.50 across 41 vendors |
-| Overdue as of 30 November | ₹18,60,082.70 across 31 vendors |
-| Bank cash after paying those overdue balances | ₹1,73,04,949.25 |
-| Best November outlet by net sales | Koramangala, ₹24,01,319.00 |
-
-## Assumptions and messy data
-
-1. The source is a **30 November 2026 snapshot**, covering September–November. “Last month” means November relative to the assignment's December reference date. It is deliberately pinned for reproducible evaluation.
-2. “Paid in October” means **payout date in October**. Calendar-month POS sales are displayed separately. Weekly sales periods cross month boundaries; sales minus cash is not automatically missing money. Reconciliation uses each settlement's complete period and subtracts commission, GST on commission, penalties, ads, and TDS.
-3. Vendor outstanding = invoice total including GST minus amount paid. Part-paid invoices count. A due date **before** 30 November is overdue; a bill due that day is not. Paid amounts are snapshot totals, so earlier historical payables cannot be reconstructed reliably.
-4. Vendor IDs resolve 49 bill-name variations. Mixed invoice dates (40 rows) are parsed explicitly using day-first numeric formats and named months. Similar vendor names are never merged by guessing.
-5. Blank payout receipts mean no cash received in the snapshot; future scheduled payouts are not classified as overdue. Missing GSTINs (26 bills) and missing payment references (10 paid bills) remain visible.
-6. The bank's Ref no differs from the aggregator UTR. All 190 received settlements match the **full UTR in the narration**, with one bank credit of the same amount and date.
-7. “Best” means net sales before GST, not profitability. Catering is already included in Daily sales and is not added twice. Central Kitchen and Staff Canteen remain separate purchasing locations.
-8. Cash scenarios subtract selected vendor balances from the closing operating bank account, assume no other movements, and do not execute payments. Bank cash excludes outlet cash in hand.
-
-## AI tools used
-
-Built with **OpenAI Codex** for workbook inspection, architecture, frontend/backend implementation, independent control extraction, and test development. Playwright runs repeatable UI checks and records the live application; the built-in browser is used for additional manual-style validation. Runtime AI is limited to query interpretation and speech transcription. All financial figures come from deterministic workbook calculations.
-
-The video is an automated screen recording of five real questions sent through the running application, including evidence drill-down and a follow-up. It is not a prerecorded-answer mockup.
-
-## Scope
-
-This is a single-company assignment application. The source pack explicitly contains dummy data. The workbook is included for reproducible verification. Optional shared-key protection and a Telegram chat allowlist are implemented; production use with real customer data needs per-user authorization and tenant isolation. API free quotas and hosting availability are provider-dependent. No live bot is claimed until a Telegram token and allowlist have been configured and verified.
+This is a student assignment using one dummy company. It has no real payment execution, multi-company login, or live phone-call service. Telegram needs manual bot setup. The public demo uses free-tier eligible models; quotas and availability depend on the provider account. Keys are server-side environment variables and are not committed.

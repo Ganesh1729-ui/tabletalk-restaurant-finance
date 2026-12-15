@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { api, download } from "./api";
 import type { Answer, RawRow } from "../server/types";
+import { remember, localConversations, localHistory, forget } from "./history";
 
 type Meta = {
   company: string;
@@ -226,8 +227,16 @@ function App() {
       .then(setMeta)
       .catch((e) => setError(e.message));
     api<Conversation[]>("/api/conversations")
-      .then(setConvos)
-      .catch(() => {});
+      .then((remote) =>
+        setConvos(
+          [
+            ...new Map(
+              [...remote, ...localConversations()].map((c) => [c.id, c]),
+            ).values(),
+          ].sort((a, b) => b.updated.localeCompare(a.updated)),
+        ),
+      )
+      .catch(() => setConvos(localConversations()));
   };
   useEffect(() => {
     refresh();
@@ -261,7 +270,11 @@ function App() {
   useEffect(() => {
     if (view === "saved")
       Promise.all(
-        convos.map((c) => api<Answer[]>(`/api/conversations/${c.id}`)),
+        convos.map((c) =>
+          localHistory(c.id).length
+            ? Promise.resolve(localHistory(c.id))
+            : api<Answer[]>(`/api/conversations/${c.id}`),
+        ),
       )
         .then((h) =>
           setSavedAnswers(h.flat().filter((a) => saved.includes(a.id))),
@@ -282,7 +295,11 @@ function App() {
   const openChat = async (c: Conversation) => {
     if (loading) return;
     try {
-      setAnswers(await api<Answer[]>(`/api/conversations/${c.id}`));
+      setAnswers(
+        localHistory(c.id).length
+          ? localHistory(c.id)
+          : await api<Answer[]>(`/api/conversations/${c.id}`),
+      );
       setConversation(c.id);
       setView("chat");
       setMenu(false);
@@ -314,9 +331,11 @@ function App() {
           body: JSON.stringify({
             message,
             conversationId: conversation || undefined,
+            contextReceipt: answers.at(-1)?.receipt,
           }),
         },
       );
+      remember(r.conversationId, r.answer);
       setAnswers((a) => [...a, r.answer]);
       setConversation(r.conversationId);
       refresh();
@@ -614,6 +633,7 @@ function App() {
                     await api(`/api/conversations/${c.id}`, {
                       method: "DELETE",
                     });
+                    forget(c.id);
                     if (conversation === c.id) newChat();
                     refresh();
                   }}
@@ -664,8 +684,8 @@ function App() {
           <div className="profile">
             <span className="avatar">RP</span>
             <span>
-              <b>Ravi Prakash</b>
-              <small>Workspace owner</small>
+              <b>My finance project</b>
+              <small>Restaurant assignment</small>
             </span>
             <button
               className="icon-btn"
@@ -939,7 +959,7 @@ function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>Made for the people behind the plates.</span>
+          <span>A student project · calculations from the original Excel</span>
           <span>
             Namma Oota Kitchens <span>↗</span> TableTalk
           </span>
@@ -1205,6 +1225,7 @@ function AnswerCard({
 }) {
   const [expanded, setExpanded] = useState(false),
     [method, setMethod] = useState(false);
+  const [cashBuffer, setCashBuffer] = useState("18000000");
   const visible = expanded ? a.rows : a.rows.slice(0, 8);
   const copy = async () => {
     try {
@@ -1398,6 +1419,55 @@ function AnswerCard({
             <ArrowUpRight size={14} />
           </span>
         </button>
+      )}
+      {a.kind === "vendors" && a.metrics.length > 0 && (
+        <form
+          className="cash-planner"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = Number(cashBuffer.replaceAll(",", ""));
+            if (Number.isFinite(value) && value >= 0)
+              onFollowUp(
+                `Plan ${a.plan.overdue ? "overdue " : ""}vendor payments but keep ₹${value} in bank`,
+              );
+          }}
+        >
+          <div>
+            <Zap size={17} />
+            <b>Try a cash-buffer plan</b>
+            <span>
+              Choose what to keep in bank. I’ll work out which complete bills
+              fit.
+            </span>
+          </div>
+          <label>
+            Minimum bank balance (₹)
+            <input
+              aria-label="Minimum bank balance in rupees"
+              inputMode="decimal"
+              value={cashBuffer}
+              onChange={(e) => setCashBuffer(e.target.value)}
+              placeholder="e.g. 18000000"
+              maxLength={14}
+            />
+          </label>
+          <button
+            type="submit"
+            className="secondary-button"
+            disabled={
+              disabled ||
+              !cashBuffer.trim() ||
+              !Number.isFinite(Number(cashBuffer.replaceAll(",", ""))) ||
+              Number(cashBuffer.replaceAll(",", "")) < 0
+            }
+          >
+            Calculate payment plan
+            <ArrowRight size={13} />
+          </button>
+          <small>
+            Uses the 30 Nov snapshot. This does not send any payment.
+          </small>
+        </form>
       )}
       {a.followUps.length > 0 && (
         <div className="follow-ups">
