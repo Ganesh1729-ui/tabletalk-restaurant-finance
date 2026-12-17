@@ -10,6 +10,42 @@ This is the single guide for using, testing, deploying, and submitting the proje
 - [Original Google Sheet](https://docs.google.com/spreadsheets/d/17kQmGAKML2g-cF11Wo2IU6lMLb4tf30anKvZeFzTJ9I/edit)
 - [Download this guide from the website](https://tabletalk-finance.vercel.app/documentation.md)
 
+## Submission email
+
+Replace the recipient address and your name, then send this email before the organizer's deadline. Attach this document if requested.
+
+```text
+To: [Recipient email address]
+Subject: Restaurant Finance Assistant Assignment Submission — TableTalk
+
+Dear Evaluation Team,
+
+I am submitting TableTalk for the restaurant finance assistant assignment.
+
+Screen recording:
+https://ganesh1729-ui.github.io/tabletalk-restaurant-finance/
+
+Public GitHub repository:
+https://github.com/Ganesh1729-ui/tabletalk-restaurant-finance
+
+Live website:
+https://tabletalk-finance.vercel.app/
+
+Documentation:
+https://tabletalk-finance.vercel.app/documentation.md
+
+The website reads the supplied workbook or an uploaded Excel file and calculates answers when a question is asked. It supports text and voice notes, follow-up questions, source-row evidence, and PDF/CSV exports. The recording demonstrates multiple questions and changing the uploaded data.
+
+The repository explains the approach, assumptions, and checks against independent workbook calculations. I used OpenAI Codex to help with implementation and testing. Financial amounts are calculated from source rows by the application.
+
+A Telegram adapter is included; activating a live bot requires its token and allowed chat IDs, as documented.
+
+Thank you for reviewing my submission.
+
+Best regards,
+[Your name]
+```
+
 ## What works
 
 Ask a question in the website by typing or uploading a voice note. A microphone button records when browser permission is granted. The server reads the selected Excel file, creates a query plan, calculates the answer, and returns source rows. You can save or copy the answer, download a PDF, download the result tables as CSV, or export the original evidence as CSV. These downloads have different purposes: result CSV contains the computed tables in rupees; evidence CSV contains the original Excel fields and row numbers.
