@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { bankMatches, cents, date, ranges, sum } from "./data.ts";
 import type { Answer, Data, Plan, Ref } from "./types.ts";
 import { executeAnalysis } from "./query.ts";
+import { formatOverview } from "./overview.ts";
 
 export const money = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -68,8 +69,14 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
       ? date >= "2026-09-01" && date <= "2026-11-30"
       : date.startsWith(p.month);
   const outlet = (name: string) => !p.outlet || p.outlet === name;
-  if (p.intent === "analysis" && p.analysis && !p.unsupported)
-    return finish(executeAnalysis(a, p.analysis, d));
+  if (
+    (p.intent === "analysis" || p.intent === "overview") &&
+    p.analysis &&
+    !p.unsupported
+  ) {
+    const answer = executeAnalysis(a, p.analysis, d);
+    return finish(p.intent === "overview" ? formatOverview(answer, d) : answer);
+  }
   if (p.unsupported) {
     a.title = "Cannot calculate this from the workbook";
     a.summary = p.unsupported;

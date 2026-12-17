@@ -2,6 +2,9 @@ import { z } from "zod";
 import type { Data, Plan } from "./types.ts";
 import { analysisSchema } from "./query-schema.ts";
 import { analyticalPlan, needsAnalysis } from "./query-planner.ts";
+import { overviewPlan } from "./overview.ts";
+import { isFollowUp } from "./query-scope.ts";
+import { mentionedMonths } from "./periods.ts";
 export const planSchema = z.object({
   intent: z.enum([
     "aggregator",
@@ -14,6 +17,7 @@ export const planSchema = z.object({
     "quality",
     "help",
     "analysis",
+    "overview",
   ]),
   month: z.string().regex(/^\d{4}-\d{2}$/),
   aggregator: z.enum(["Zomato", "Swiggy"]),
@@ -256,7 +260,18 @@ export async function planQuestion(
   data: Data,
   previous?: Plan,
 ): Promise<Plan> {
+  const summary = overviewPlan(question, data, previous);
+  if (summary) return summary;
   const fallback = localPlan(question, data, previous);
+  if (
+    previous?.intent === "overview" &&
+    isFollowUp(question) &&
+    !mentionedMonths(question, data).length &&
+    !/previous month|this month|today|yesterday/i.test(question)
+  ) {
+    fallback.month = previous.month;
+    fallback.allTime = previous.allTime;
+  }
   if (
     data.generic ||
     fallback.intent === "help" ||

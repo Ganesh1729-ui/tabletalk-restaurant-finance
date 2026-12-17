@@ -100,6 +100,7 @@ export type Data = {
   }[];
 };
 export type Intent =
+  | "overview"
   | "analysis"
   | "aggregator"
   | "vendors"
