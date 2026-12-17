@@ -1,0 +1,107 @@
+.message-text {
+  min-width: 0;
+  color: var(--ink, #203732);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.message-text :is(p, ul, ol, blockquote, pre, .message-table, hr) {
+  margin: 0.85em 0;
+}
+.message-text :is(h3, h4) {
+  margin: 1.25em 0 0.45em;
+  font: inherit;
+  line-height: 1.4;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+.message-text h4 {
+  font-size: 1em;
+}
+.message-text :is(h3, h4) + p,
+.message-text :is(ul, ol) {
+  margin-top: 0.4em;
+}
+.message-text :is(ul, ol) {
+  padding-inline-start: 1.55em;
+}
+.message-text li {
+  padding-inline-start: 0.16em;
+}
+.message-text li + li {
+  margin-top: 0.4em;
+}
+.message-text li::marker {
+  color: #147369;
+  font-weight: 650;
+}
+.message-text a {
+  color: #006e65;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+.message-text a:hover {
+  color: #004740;
+}
+.message-text blockquote {
+  border-inline-start: 3px solid #9acbc2;
+  padding-inline-start: 1em;
+}
+.message-text hr {
+  border: 0;
+  border-top: 1px solid #dae6e2;
+}
+.message-text code {
+  font:
+    0.92em/1.6 ui-monospace,
+    Consolas,
+    monospace;
+  background: #eef5f3;
+  border-radius: 0.25em;
+  padding: 0.12em 0.28em;
+}
+.message-text :is(pre, .message-table) {
+  overflow-x: auto;
+  border: 1px solid #dbe6e3;
+  border-radius: 0.65em;
+}
+.message-text :is(pre, .message-table, a):focus-visible {
+  outline: 2px solid #08766b;
+  outline-offset: 2px;
+}
+.message-text pre {
+  background: #f4f8f7;
+  padding: 0.9em 1em;
+  font: inherit;
+  tab-size: 4;
+}
+.message-text pre code {
+  padding: 0;
+  background: none;
+}
+.message-text table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.message-text :is(th, td) {
+  min-width: 5em;
+  padding: 0.55em 0.85em;
+  vertical-align: top;
+}
+.message-text th {
+  background: #eff6f4;
+}
+.message-text td {
+  border-top: 1px solid #e4eeeb;
+}
+.message-text > :first-child,
+.message-text :is(li, blockquote) > p:first-child {
+  margin-top: 0;
+}
+.message-text > :last-child,
+.message-text :is(li, blockquote) > :last-child {
+  margin-bottom: 0;
+}

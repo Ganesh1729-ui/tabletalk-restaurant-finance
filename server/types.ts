@@ -100,6 +100,7 @@ export type Data = {
   }[];
 };
 export type Intent =
+  | "chat"
   | "overview"
   | "analysis"
   | "aggregator"
@@ -137,7 +138,10 @@ export type SourceGroup = {
   ranges: string;
   description: string;
 };
+export type ChatTurn = { question: string; summary: string; kind: Intent };
 export type Answer = {
+  ai?: { provider: string; model: string };
+  commentary?: string;
   sourceHash?: string;
   sourceFilename?: string;
   sections?: {

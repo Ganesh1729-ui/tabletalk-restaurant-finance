@@ -17,9 +17,9 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(process.env.TEST_URL || "http://localhost:3000");
 await page
-  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .getByRole("heading", { name: /How can I help today\?/ })
   .waitFor();
-await page.getByRole("button", { name: /Did Zomato/ }).waitFor();
+await page.getByRole("button", { name: /How are my finances looking\?/ }).waitFor();
 await page.screenshot({ path: "docs/welcome.png", fullPage: true });
 async function upload(file) {
   await page
@@ -27,7 +27,7 @@ async function upload(file) {
     .setInputFiles(path.resolve("public/samples/" + file));
   await page.getByText(file, { exact: true }).first().waitFor();
   await page
-    .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+    .getByRole("heading", { name: /How can I help today\?/ })
     .waitFor();
 }
 async function ask(q) {
@@ -52,7 +52,7 @@ assert.match(await a.innerText(), /₹3,50,000.00/);
 await page.screenshot({ path: "docs/upload-before.png", fullPage: true });
 await page.reload();
 await page
-  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .getByRole("heading", { name: /How can I help today\?/ })
   .waitFor();
 await page
   .locator(".workbook-panel")

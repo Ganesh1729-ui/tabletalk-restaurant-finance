@@ -25,7 +25,9 @@ export function signAnswer(answer: Answer, data: Data) {
   ).toString("base64url");
   return `${payload}.${createHmac("sha256", signingKey()).update(payload).digest("base64url")}`;
 }
-export function restoreAnswer(token: string, data: Data): Answer {
+// Reading follow-up context only needs the verified plan. Re-run queries
+// exclusively for exports and evidence.
+export function readReceipt(token: string, data: Data) {
   if (token.length > 64000) throw new Error("Invalid calculation receipt.");
   const [payload, signature, ...extra] = token.split(".");
   if (!payload || !signature || extra.length)
@@ -47,7 +49,16 @@ export function restoreAnswer(token: string, data: Data): Answer {
     typeof saved.id !== "string"
   )
     throw new Error("Invalid calculation receipt.");
-  const answer = calculate(saved.question, planSchema.parse(saved.plan), data);
+  return {
+    id: saved.id as string,
+    createdAt: saved.createdAt as string,
+    question: saved.question as string,
+    plan: planSchema.parse(saved.plan),
+  };
+}
+export function restoreAnswer(token: string, data: Data): Answer {
+  const saved = readReceipt(token, data);
+  const answer = calculate(saved.question, saved.plan, data);
   answer.id = saved.id;
   answer.createdAt = saved.createdAt;
   answer.receipt = token;

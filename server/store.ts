@@ -1,6 +1,6 @@
 import type { DatabaseSync as Database } from "node:sqlite";
 import fs from "node:fs";
-import type { Answer, Plan } from "./types.ts";
+import type { Answer } from "./types.ts";
 let db: Database | undefined;
 if (!process.env.VERCEL) {
   const { DatabaseSync } = await import("node:sqlite");
@@ -14,7 +14,7 @@ export const conversations = () =>
   db
     ? db
         .prepare(
-          "SELECT id,title,updated FROM conversations ORDER BY updated DESC LIMIT 50",
+          "SELECT id,title,updated FROM conversations WHERE id NOT LIKE 'telegram:%' ORDER BY updated DESC LIMIT 50",
         )
         .all()
     : [];
@@ -28,7 +28,14 @@ export function history(id: string): Answer[] {
       .all(id) as { body: string }[]
   ).map((r) => JSON.parse(r.body));
 }
-export const prior = (id: string): Plan | undefined => history(id).at(-1)?.plan;
+export function recentAnswers(id: string, hash: string, after = ""): Answer[] {
+  if (!db) return [];
+  const rows = db.prepare(
+    "SELECT body FROM answers WHERE conversation_id=? AND created>? ORDER BY created DESC LIMIT 6",
+  ).all(id, after) as { body: string }[];
+  return rows.reverse().map((row) => JSON.parse(row.body) as Answer)
+    .filter((answer) => answer.sourceHash === hash || answer.kind === "chat");
+}
 export function save(conversationId: string, a: Answer) {
   if (!db) return;
   db.prepare(
@@ -40,7 +47,7 @@ export function save(conversationId: string, a: Answer) {
 }
 export function getAnswer(id: string): Answer | undefined {
   if (!db) return undefined;
-  const row = db.prepare("SELECT body FROM answers WHERE id=?").get(id) as
+  const row = db.prepare("SELECT body FROM answers WHERE id=? AND conversation_id NOT LIKE 'telegram:%'").get(id) as
     { body: string } | undefined;
   return row ? JSON.parse(row.body) : undefined;
 }

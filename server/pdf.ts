@@ -24,7 +24,7 @@ export function answerPdf(a: Answer): Promise<Buffer> {
       doc.fontSize(size).fillColor(color).text(safe(s), { lineGap: 4 });
       doc.moveDown(0.55);
     };
-    text("TABLETALK / NAMMA OOTA KITCHENS", 10, "#476b53");
+    text("TABLETALK / WORKBOOK REPORT", 10, "#476b53");
     doc.moveDown();
     text(a.title, 25, "#233d2d");
     text(a.period, 11);

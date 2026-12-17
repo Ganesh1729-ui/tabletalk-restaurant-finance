@@ -12,12 +12,11 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(process.env.TEST_URL || "http://localhost:3000");
 await page
-  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .getByRole("heading", { name: /How can I help today\?/ })
   .waitFor();
 await page.screenshot({ path: "docs/welcome.png", fullPage: true });
-await page.getByRole("button", { name: "Sales & growth", exact: true }).click();
-assert.equal(await page.locator(".question-card").count(), 1);
-await page.getByRole("button", { name: "All questions", exact: true }).click();
+assert.equal(await page.locator(".question-card").count(), 4);
+await page.getByRole("button", { name: "More ideas", exact: true }).click();
 assert.equal(await page.locator(".question-card").count(), 4);
 await page.getByRole("button", { name: /Did Zomato pay us/ }).click();
 await page.locator(".answer-card").waitFor();
@@ -92,7 +91,7 @@ await page
   .getByRole("button", { name: "New conversation", exact: false })
   .click();
 await page
-  .getByRole("heading", { name: "Ask about your restaurant’s numbers." })
+  .getByRole("heading", { name: /How can I help today\?/ })
   .waitFor();
 await page.waitForTimeout(300);
 await page.screenshot({ path: "docs/mobile.png", fullPage: true });

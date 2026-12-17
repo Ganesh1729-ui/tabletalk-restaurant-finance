@@ -62,6 +62,7 @@ export async function request(url: string, options: RequestInit = {}) {
     const id = url.match(/\/api\/answers\/([^/]+)/)?.[1];
     return fetch("/api/workspaces/request", {
       method: "POST",
+      signal: options.signal,
       headers: {
         "Content-Type": "application/json",
         "X-Access-Key": localStorage.getItem("tabletalk-key") || "",

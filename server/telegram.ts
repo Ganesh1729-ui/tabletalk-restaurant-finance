@@ -1,11 +1,11 @@
 import "dotenv/config";
 import fs from "node:fs/promises";
 import { loadData } from "./data.ts";
-import { planQuestion } from "./planner.ts";
-import { calculate, answerText } from "./finance.ts";
+import { answerQuestion } from "./conversation.ts";
+import { answerText } from "./finance.ts";
 import { answerPdf } from "./pdf.ts";
 import { transcribe } from "./voice.ts";
-import { history, prior, save } from "./store.ts";
+import { recentAnswers, save } from "./store.ts";
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) throw new Error("Set TELEGRAM_BOT_TOKEN in .env. See README.");
 const allowed = new Set(
@@ -66,10 +66,11 @@ while (!stopping) {
       if (m && allowed.has(String(m.chat.id))) {
         const id = `telegram:${m.chat.id}`;
         try {
+          const reset = await fs.readFile(`runtime/reset-${m.chat.id}`, "utf8").catch(() => "");
           if (m.text === "/start" || m.text === "/help") {
             await send(
               m.chat.id,
-              "Welcome to TableTalk — Namma Oota Kitchens. Ask about sales, aggregator payouts, vendors, or bank cash for Sep–Nov 2026. Try: “How much did Zomato pay us in October?” Follow-ups remember the topic. Send /pdf after an answer to download it. Send /new to reset context. Voice notes use the configured Groq or Gemini key.",
+              "Welcome to TableTalk. Ask a general question, brainstorm ways to attract customers, or ask about Namma Oota Kitchens’ workbook for Sep–Nov 2026. Try “How much did Zomato pay us in October?” Use /pdf for the latest workbook report or /new to reset the conversation. Voice notes use Groq or Gemini.",
             );
           } else if (m.text === "/new") {
             await fs.writeFile(
@@ -81,9 +82,9 @@ while (!stopping) {
               "New conversation. What would you like to know?",
             );
           } else if (m.text === "/pdf") {
-            const a = history(id).at(-1);
+            const a = recentAnswers(id, data.hash, reset).reverse().find(a => a.kind !== "chat");
             if (!a)
-              await send(m.chat.id, "Ask a question first, then send /pdf.");
+              await send(m.chat.id, "Ask for a workbook report first, then send /pdf.");
             else {
               const form = new FormData();
               form.set("chat_id", String(m.chat.id));
@@ -123,17 +124,9 @@ while (!stopping) {
                 chat_id: m.chat.id,
                 action: "typing",
               });
-              const last = history(id).at(-1);
-              const reset = await fs
-                .readFile(`runtime/reset-${m.chat.id}`, "utf8")
-                .catch(() => "");
-              const previous =
-                last && last.createdAt > reset ? prior(id) : undefined;
-              const answer = calculate(
-                question,
-                await planQuestion(question, data, previous),
-                data,
-              );
+              const recent = recentAnswers(id, data.hash, reset);
+              const previous = recent.slice().reverse().find(a => a.kind !== "chat")?.plan;
+              const answer = await answerQuestion(question, data, previous, recent);
               save(id, answer);
               await send(m.chat.id, answerText(answer));
             } else

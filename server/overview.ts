@@ -5,6 +5,10 @@ import { date } from "./data.ts";
 import type { Answer, Data, Plan } from "./types.ts";
 
 const summaryWord = /\b(summary|summery|overview|summari[sz]e)\b/i;
+// "Tell me about finance" asks for an explanation. A possessive points
+// at the active workbook, including a file uploaded in this conversation.
+export const personalFinance =
+  /\b(?:my|our|this)\s+(?:(?:restaurant|company|business)(?:['’]s)?\s+)?(?:finances?|financial(?:s|\s+(?:health|position|situation|performance|status))?|money)\b|\b(?:my|our)\s+(?:restaurant|business|company)\s+(?:doing|performing)\b|\bhow\s+are\s+we\s+doing\s+financially\b/i;
 const generalWords =
   /\b(give|show|send|provide|share|me|us|with|a|an|the|please|can|could|would|will|you|i|want|need|to|see|of|for|on|in|from|this|that|my|our|your|all|available|entire|whole|overall|quick|brief|short|detailed|full|financial|finance|business|company|restaurant|workbook|spreadsheet|excel|file|uploaded|data|dataset|performance|summary|summery|overview|summari[sz]e|last|latest|recorded|previous|month|and|what|about|how|same|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec|20\d{2})\b/gi;
 const labelMonth = (m: string) =>
@@ -22,15 +26,26 @@ export function overviewPlan(
   question: string,
   d: Data,
   previous?: Plan,
+  selectedOutlet?: string,
 ): Plan | undefined {
-  const q = question.trim().toLowerCase();
+  let q = question.trim().toLowerCase();
   const hasSummary = summaryWord.test(q);
+  const personal = personalFinance.test(q);
+  const follow =
+    previous?.intent === "overview" &&
+    /^(and|what about|how about|same)\b/.test(q);
+  if (!hasSummary && !personal && !follow) return;
+  if (
+    !personal &&
+    /\b(?:summary|overview)\s+of\s+(?:the\s+)?(?:finance|finances)[.?!]*$/.test(
+      q,
+    )
+  )
+    return;
   const months = mentionedMonths(q, d);
   const periodFollow =
-    previous?.intent === "overview" &&
-    /^(and|what about|how about|same)\b/.test(q) &&
-    (months.length === 1 || /previous month/.test(q));
-  if (!hasSummary && !periodFollow) return;
+    follow && (months.length === 1 || /previous month/.test(q));
+  if (!hasSummary && !personal && !periodFollow) return;
   if (
     hasSummary &&
     previous &&
@@ -38,8 +53,28 @@ export function overviewPlan(
     /\bthat\b|previous (answer|response)|above|this (answer|response)/.test(q)
   )
     return { ...previous };
+  const named = d.outlets.filter(
+    (o) => q.includes(o.name.toLowerCase()) || q.includes(o.code.toLowerCase()),
+  );
+  if (named.length > 1) return;
+  const outlet =
+    named[0] ||
+    d.outlets.find(
+      (o) => o.name === (selectedOutlet || (periodFollow && previous?.outlet)),
+    );
+  if (outlet)
+    q = q
+      .replace(outlet.name.toLowerCase(), "")
+      .replace(outlet.code.toLowerCase(), "");
+  if (personal)
+    q = q
+      .replace(personalFinance, "")
+      .replace(
+        /\b(tell|explain|describe|analy[sz]e|review|check|doing|looking|look|is|are|does|was|were|like|going|overall|at|hi|hello|hey)\b/g,
+        "",
+      );
   const remaining = q.replace(generalWords, "").replace(/[\s,.?!:;'-]/g, "");
-  if (remaining || months.length > 1) return;
+  if (remaining || months.length > 1 || /\bthis month\b/.test(q)) return;
   if (!months.length && /\b20\d{2}\b/.test(q)) return;
   const month =
     months[0] ||
@@ -215,7 +250,7 @@ export function overviewPlan(
       field(t, /txn date|transaction date|^date$/i) &&
       (/bank/i.test(t.name) || field(t, /withdrawal|deposit|narration/i)),
   );
-  if (bank) {
+  if (bank && !outlet) {
     const dt = field(bank, /txn date|transaction date|^date$/i)!;
     queries.push({
       title: "Latest recorded bank cash",
@@ -252,12 +287,35 @@ export function overviewPlan(
       : "Transaction summary covers all available dates in the selected workbook. Balance snapshots are separately dated.",
   );
   const analysis = analysisSchema.parse({
-    title: "Workbook summary" + (month ? " · " + labelMonth(month) : ""),
+    title:
+      (outlet ? outlet.name + " summary" : "Workbook summary") +
+      (month ? " · " + labelMonth(month) : ""),
     queries: queries.slice(0, 5),
     notes,
   });
+  // Only the original workbook exposes an outlet selector. Its bank
+  // statement belongs to the whole company, never to an individual outlet.
+  if (outlet) {
+    for (const query of analysis.queries) {
+      if (query.sheet === "Daily sales")
+        query.filters.push({ field: "Outlet", op: "eq", value: outlet.name });
+      else if (query.sheet === "Aggregator payouts")
+        query.filters.push({
+          field: "Restaurant ID",
+          op: "in",
+          value: [outlet.swiggy, outlet.zomato],
+        });
+      else if (query.sheet === "Purchase invoices")
+        query.filters.push({ field: "Bill to", op: "eq", value: outlet.name });
+      else return;
+    }
+    analysis.notes.push(
+      `Only ${outlet.name} is included. Bank cash is shared across outlets and is omitted here.`,
+    );
+  }
   return {
     intent: "overview",
+    outlet: outlet?.name,
     month: month || d.asOf.slice(0, 7),
     aggregator: "Zomato",
     overdue: false,
@@ -309,7 +367,12 @@ export function formatOverview(a: Answer, d: Data): Answer {
     }
     const first = sale.rows[0],
       group = sale.columns.find((c) => c.type === "text");
-    if (first && group && number(first.summary_sales) !== undefined)
+    if (
+      first &&
+      group &&
+      !a.plan.outlet &&
+      number(first.summary_sales) !== undefined
+    )
       lines.push(
         `Top outlet by net sales: ${first[group.key]} (${money(Number(first.summary_sales))}).`,
       );

@@ -8,17 +8,17 @@ import { importWorkspace, resolveWorkspace } from "./workspaces.ts";
 import { describeTables } from "./workbook.ts";
 import type { Data } from "./types.ts";
 import { loadData } from "./data.ts";
-import { planQuestion } from "./planner.ts";
-import { calculate } from "./finance.ts";
+import { planSchema } from "./planner.ts";
+import { answerQuestion } from "./conversation.ts";
 import { answerPdf } from "./pdf.ts";
 import { resultCsv } from "./result-csv.ts";
 import { transcribe } from "./voice.ts";
 import { aiStatus, voiceReady, configuredProviders } from "./providers.ts";
-import { restoreAnswer, signAnswer } from "./receipts.ts";
+import { readReceipt, restoreAnswer, signAnswer } from "./receipts.ts";
 import {
   conversations,
   history,
-  prior,
+  recentAnswers,
   save,
   getAnswer,
   removeConversation,
@@ -157,6 +157,14 @@ app.get("/api/meta", (_req, res) => {
 app.get("/api/conversations", (_req, res) =>
   res.json(res.locals.workbook ? [] : conversations()),
 );
+app.post("/api/saved", (req, res) => {
+  const {ids} = z.object({ids:z.array(z.uuid()).max(100)}).parse(req.body);
+  res.json(ids.map(getAnswer).filter(a=>a?.sourceHash===data.hash));
+});
+app.param("id", (_req, res, next, id: string) => {
+  if (/^telegram:/i.test(id)) return res.status(404).json({ error: "Not found." });
+  next();
+});
 app.get("/api/conversations/:id", (req, res) =>
   res.json(res.locals.workbook ? [] : history(req.params.id)),
 );
@@ -166,22 +174,28 @@ app.delete("/api/conversations/:id", (req, res) => {
 });
 app.post("/api/chat", async (req, res) => {
   const data = reqData(res);
-  const { message, conversationId } = z
+  const { message, conversationId, contextReceipt, turns, outlet } = z
     .object({
       message: z.string().trim().min(1).max(2000),
-      conversationId: z.string().min(1).max(150).optional(),
+      conversationId: z.string().min(1).max(150).refine(id => !/^telegram:/i.test(id)).optional(),
       contextReceipt: z.string().max(64000).optional(),
+      outlet: z.string().max(120).refine(name => data.outlets.some(o => o.name === name)).optional(),
+      turns: z.array(z.object({
+        question: z.string().max(2000),
+        summary: z.string().max(2000),
+        kind: z.union([planSchema.shape.intent, z.literal("chat")]),
+      })).max(6).optional(),
     })
     .parse(req.body);
   const id = conversationId || randomUUID();
-  const context = req.body.contextReceipt
-    ? restoreAnswer(req.body.contextReceipt, data).plan
-    : res.locals.workbook
-      ? undefined
-      : prior(id);
-  const plan = await planQuestion(message, data, context);
-  const answer = calculate(message, plan, data);
-  answer.receipt = signAnswer(answer, data);
+  const stored = !turns && conversationId && !res.locals.workbook ? recentAnswers(id, data.hash) : [];
+  const context = contextReceipt
+    ? readReceipt(contextReceipt, data).plan
+    : stored.slice().reverse().find(a => a.kind !== "chat")?.plan;
+  const answer = await answerQuestion(message, data, context, turns ?? stored, outlet);
+  if (res.destroyed) return;
+  if (answer.kind !== "chat") answer.receipt = signAnswer(answer, data);
+  else answer.sourceHash = data.hash;
   if (!res.locals.workbook) save(id, answer);
   res.json({ conversationId: id, answer });
 });
@@ -199,7 +213,8 @@ function requestAnswer(req: express.Request, data: Data) {
       throw new Error("Calculation receipt does not match this answer.");
     return answer;
   }
-  return getAnswer(String(req.params.id));
+  const answer = getAnswer(String(req.params.id));
+  return answer?.kind !== "chat" && answer?.sourceHash === data.hash ? answer : undefined;
 }
 app.get("/api/answers/:id/pdf", async (req, res) => {
   const a = requestAnswer(req, reqData(res));
@@ -222,10 +237,11 @@ app.get("/api/answers/:id/evidence", (req, res) => {
   const data = reqData(res);
   const a = requestAnswer(req, reqData(res));
   if (!a) return res.status(404).json({ error: "Answer not found." });
+  const refs = new Set(a.refs.map(r => r.sheet + ":" + r.row));
   const grouped = a.sources.map((s) => ({
     sheet: s.sheet,
     rows: data.sheets[s.sheet].filter((r) =>
-      a.refs.some((ref) => ref.sheet === s.sheet && ref.row === r.row),
+      refs.has(s.sheet + ":" + r.row),
     ),
   }));
   res.json({ hash: data.hash, sources: grouped });

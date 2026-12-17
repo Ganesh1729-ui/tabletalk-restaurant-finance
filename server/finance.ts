@@ -672,6 +672,7 @@ export function calculate(question: string, p: Plan, d: Data): Answer {
   return finish(a);
 }
 export function answerText(a: Answer) {
+  if (a.kind === "chat") return a.summary;
   const value = (v: string | number, type?: string) =>
     v === "—"
       ? "unavailable"
@@ -686,6 +687,7 @@ export function answerText(a: Answer) {
   ];
   return (
     `${a.title}\n${a.period}\n${a.sourceFilename || ""}\n\n${a.summary}\n\n` +
+    (a.commentary ? `AI commentary (${a.ai?.model})\n${a.commentary}\n\n` : "") +
     a.metrics.map((m) => `${m.label}: ${value(m.value, m.type)}`).join("\n") +
     "\n\n" +
     sections
